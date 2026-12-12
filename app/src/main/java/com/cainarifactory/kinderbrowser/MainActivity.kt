@@ -25,6 +25,8 @@ import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import org.json.JSONArray
+import org.json.JSONObject
 import java.io.ByteArrayInputStream
 import java.util.Locale
 
@@ -33,6 +35,11 @@ data class BrowserTab(
     var title: String,
     var currentUrl: String = "",
     var isHome: Boolean = true
+)
+
+data class BookmarkItem(
+    val title: String,
+    val url: String
 )
 
 data class CalmTheme(
@@ -158,6 +165,28 @@ class MainActivity : AppCompatActivity() {
             }
 
             webChromeClient = object : WebChromeClient() {
+                private var customView: View? = null
+                private var customViewCallback: CustomViewCallback? = null
+
+                override fun onShowCustomView(view: View, callback: CustomViewCallback) {
+                    if (customView != null) {
+                        callback.onCustomViewHidden()
+                        return
+                    }
+                    customView = view
+                    customViewCallback = callback
+                    (window.decorView as FrameLayout).addView(view, FrameLayout.LayoutParams(-1, -1))
+                    webViewContainer.visibility = View.GONE
+                }
+
+                override fun onHideCustomView() {
+                    if (customView == null) return
+                    (window.decorView as FrameLayout).removeView(customView)
+                    customView = null
+                    customViewCallback?.onCustomViewHidden()
+                    webViewContainer.visibility = View.VISIBLE
+                }
+
                 override fun onProgressChanged(view: WebView?, newProgress: Int) {
                     if (view == webViews[activeTabId]) {
                         progressBar.visibility = if (newProgress < 100) View.VISIBLE else View.GONE
@@ -182,9 +211,7 @@ class MainActivity : AppCompatActivity() {
                     val host = uri.host ?: return null
                     val provider = getProvider()
 
-                    if (!FamilyDnsFilter.isHostAllowed(host, provider, DnsProvider.entries.first())) { 
-                        // Using a dummy/default profile for FamilyDnsFilter if signature requires it, 
-                        // adapt to your FamilyDnsFilter signature.
+                    if (!FamilyDnsFilter.isHostAllowed(host, provider, DnsProvider.entries.first())) {
                         runOnUiThread {
                             blockedCountSession++
                             updateStatusBar()
@@ -280,14 +307,17 @@ class MainActivity : AppCompatActivity() {
             .setItems(titles) { _, which ->
                 switchToTab(tabs[which].id, loadHomeIfNew = false)
             }
-            .setPositiveButton(R.string.btn_new_tab) { _, _ ->
-                // openNewTab logic simplified
-            }
-            .setNeutralButton(R.string.btn_close_tab) { _, _ ->
-                closeTab(activeTabId)
-            }
+            .setPositiveButton(R.string.btn_new_tab) { _, _ -> openNewTab() }
+            .setNeutralButton(R.string.btn_close_tab) { _, _ -> closeTab(activeTabId) }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
+    }
+
+    private fun openNewTab() {
+        val id = nextTabId++
+        val newTab = BrowserTab(id = id, title = getString(R.string.home_title), isHome = true)
+        tabs.add(newTab)
+        switchToTab(id, loadHomeIfNew = true)
     }
 
     private fun setupControls() {
@@ -309,7 +339,7 @@ class MainActivity : AppCompatActivity() {
             val wv = webViews[activeTabId]
             if (wv != null && wv.canGoBack()) wv.goBack()
         }
-         findViewById<ImageButton>(R.id.btnForward).setOnClickListener {
+        findViewById<ImageButton>(R.id.btnForward).setOnClickListener {
             val wv = webViews[activeTabId]
             if (wv != null && wv.canGoForward()) wv.goForward()
         }
@@ -376,9 +406,74 @@ class MainActivity : AppCompatActivity() {
         webViews[activeTabId]?.loadUrl(FamilyDnsFilter.enforceSafeSearch(url))
     }
 
-    // Bookmark helpers retained
-    // ... loadBookmarks, saveBookmarks, addCurrentPageToBookmarks, showBookmarksDialog ...
-    
+    private fun loadBookmarks(): MutableList<BookmarkItem> {
+        val raw = prefs.getString("bookmarks_json", null) ?: return mutableListOf()
+        return try {
+            val arr = JSONArray(raw)
+            val list = mutableListOf<BookmarkItem>()
+            for (i in 0 until arr.length()) {
+                val obj = arr.optJSONObject(i) ?: continue
+                val title = obj.optString("title").trim()
+                val url = obj.optString("url").trim()
+                if (url.isNotEmpty()) {
+                    list.add(BookmarkItem(title = title.ifEmpty { url }, url = url))
+                }
+            }
+            list
+        } catch (_: Exception) {
+            mutableListOf()
+        }
+    }
+
+    private fun saveBookmarks(items: List<BookmarkItem>) {
+        val arr = JSONArray()
+        items.forEach { item ->
+            arr.put(JSONObject().apply {
+                put("title", item.title)
+                put("url", item.url)
+            })
+        }
+        prefs.edit().putString("bookmarks_json", arr.toString()).apply()
+    }
+
+    private fun addCurrentPageToBookmarks() {
+        val tab = tabs.firstOrNull { it.id == activeTabId }
+        val currentUrl = tab?.currentUrl?.trim().orEmpty()
+        if (tab == null || tab.isHome || currentUrl.isEmpty() || currentUrl.startsWith("data:")) {
+            Toast.makeText(this, R.string.toast_bookmark_no_page, Toast.LENGTH_SHORT).show()
+            return
+        }
+        val items = loadBookmarks()
+        if (items.none { it.url.equals(currentUrl, ignoreCase = true) }) {
+            val cleanTitle = tab.title.trim().ifEmpty { currentUrl }
+            items.add(0, BookmarkItem(title = cleanTitle, url = currentUrl))
+            saveBookmarks(items)
+        }
+        Toast.makeText(this, R.string.toast_bookmark_saved, Toast.LENGTH_SHORT).show()
+    }
+
+    private fun showBookmarksDialog() {
+        val items = loadBookmarks()
+        if (items.isEmpty()) {
+            Toast.makeText(this, R.string.toast_bookmarks_empty, Toast.LENGTH_SHORT).show()
+            return
+        }
+        val labels = items.mapIndexed { idx, b -> "${idx + 1}. ${b.title}" }.toTypedArray()
+
+        AlertDialog.Builder(this)
+            .setTitle(R.string.bookmarks_dialog_title)
+            .setItems(labels) { _, which ->
+                val targetUrl = items[which].url
+                webViews[activeTabId]?.loadUrl(FamilyDnsFilter.enforceSafeSearch(targetUrl))
+            }
+            .setNeutralButton(R.string.btn_clear_bookmarks) { _, _ ->
+                saveBookmarks(emptyList())
+                Toast.makeText(this, R.string.toast_bookmarks_cleared, Toast.LENGTH_SHORT).show()
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
     private fun showThemePickerDialog() {
         val names = calmThemes.map { getString(it.titleRes) }.toTypedArray()
         var selectedIdx = calmThemes.indexOf(getCurrentTheme()).coerceAtLeast(0)
