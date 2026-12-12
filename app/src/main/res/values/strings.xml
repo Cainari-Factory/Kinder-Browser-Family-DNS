@@ -44,4 +44,6 @@
     <string name="theme_rose_clay">Розовая глина</string>
     <string name="theme_slate_calm">Спокойный сланец</string>
     <string name="theme_forest_dusk">Лесные сумерки</string>
+    <string name="btn_copy_log">Скопировать лог</string>
+<string name="btn_close_app">Закрыть приложение</string>
 </resources>
