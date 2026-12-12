@@ -1,7 +1,6 @@
-<?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
+<?xml version="1.0" encoding="utf--8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"    android:layout_width="match_parent"
+    android:layout_height="match_parent"parent"
     android:orientation="vertical"
     android:background="#0D1324">
 
@@ -85,43 +84,46 @@
         android:layout_width="match_parent"
         android:layout_height="52dp"
         android:background="#13203D"
-        android:gravity="center"
-        android:orientation="horizontal">
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="6dp">
+
+        <ImageButton
+            android:id="@+id/btnBack"
+            android:layout_width="44dp"
+            android:layout_height="match_parent"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/cd_back"
+            android:src="@android:drawable/ic_media_previous"
+            android:tint="#E2E8F0" />
+
+        <Space
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1" />
 
         <ImageButton
             android:id="@+id/btnHome"
-            android:layout_width="0dp"
+            android:layout_width="44dp"
             android:layout_height="match_parent"
-            android:layout_weight="1"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/cd_home"
             android:src="@android:drawable/ic_menu_compass"
             android:tint="#38BDF8" />
 
         <ImageButton
-            android:id="@+id/btnBack"
-            android:layout_width="0dp"
+            android:id="@+id/btnBookmarkAdd"
+            android:layout_width="44dp"
             android:layout_height="match_parent"
-            android:layout_weight="1"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="@string/cd_back"
-            android:src="@android:drawable/ic_media_previous"
+            android:contentDescription="@string/btn_bookmark_add"
+            android:src="@android:drawable/btn_star_big_off"
             android:tint="#E2E8F0" />
 
         <ImageButton
-            android:id="@+id/btnBookmarkAdd"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="@string/btn_bookmark_add"
-            android:src="@android:drawable/btn_star_big_off" />
-
-        <ImageButton
             android:id="@+id/btnBookmarks"
-            android:layout_width="0dp"
+            android:layout_width="44dp"
             android:layout_height="match_parent"
-            android:layout_weight="1"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/btn_bookmarks"
             android:src="@android:drawable/ic_menu_save"
@@ -129,9 +131,8 @@
 
         <ImageButton
             android:id="@+id/btnTheme"
-            android:layout_width="0dp"
+            android:layout_width="44dp"
             android:layout_height="match_parent"
-            android:layout_weight="1"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/btn_theme"
             android:src="@android:drawable/ic_menu_gallery"
@@ -139,11 +140,11 @@
 
         <Button
             android:id="@+id/btnTabs"
-            android:layout_width="0dp"
+            android:layout_width="48dp"
             android:layout_height="match_parent"
-            android:layout_weight="1"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/cd_tabs"
+            android:gravity="center"
             android:text="1"
             android:textColor="#38BDF8"
             android:textSize="15sp"
@@ -151,12 +152,25 @@
 
         <ImageButton
             android:id="@+id/btnParental"
-            android:layout_width="0dp"
+            android:layout_width="44dp"
             android:layout_height="match_parent"
-            android:layout_weight="1"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/cd_parental"
             android:src="@android:drawable/ic_lock_lock"
             android:tint="#38BDF8" />
+
+        <Space
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1" />
+
+        <ImageButton
+            android:id="@+id/btnForward"
+            android:layout_width="44dp"
+            android:layout_height="match_parent"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/cd_forward"
+            android:src="@android:drawable/ic_media_next"
+            android:tint="#E2E8F0" />
     </LinearLayout>
 </LinearLayout>
