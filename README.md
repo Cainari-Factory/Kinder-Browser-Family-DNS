@@ -18,8 +18,8 @@ Filtering and SafeSearch depend on the selected provider and supported search en
 The home screen provides shortcuts to:
 
 - [Wikipedia: Fairy tale](https://en.wikipedia.org/wiki/Fairy_tale)
-- [YouTube — Disney Kids](https://www.youtube.com/@DisneyKids)
-- [PBS KIDS](https://pbskids.org/)
+- [YouTube — Disney Channel Animation](https://youtube.com/@disneychannelanimation?feature=shared)
+- [Cartoon Games](https://cartoongames.io/)
 - Browsing history
 
 The bottom navigation bar includes **Home**, **Back**, **Forward**, **Bookmarks**, **Tabs**, and **Family DNS**. The browser uses a dark theme.

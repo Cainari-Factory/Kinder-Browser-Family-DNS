@@ -672,7 +672,7 @@ class MainActivity : AppCompatActivity() {
         val subtitle = getString(R.string.home_subtitle)
         val wikipediaLabel = getString(R.string.site_wikipedia)
         val youtubeLabel = getString(R.string.site_youtube)
-        val pbsLabel = getString(R.string.site_kids_show)
+        val cartoonGamesLabel = getString(R.string.site_cartoon_games)
         val historyLabel = getString(R.string.site_history)
         val searchHint = getString(R.string.home_search_hint)
         val searchButtonLabel = getString(R.string.home_search_button)
@@ -728,7 +728,7 @@ class MainActivity : AppCompatActivity() {
                   border-top: 8px solid transparent; border-bottom: 8px solid transparent;
                   border-left: 12px solid #FFFFFF;
                 }
-                a.pbs-card { border-color: #00A8E0; }
+                a.cartoon-games-card { border-color: #00A8E0; }
                 a.history-card { border-color: #8B7CF6; }
                 .emoji-icon { font-size: 29px; }
               </style>
@@ -743,8 +743,8 @@ class MainActivity : AppCompatActivity() {
                 </form>
                 <div class="grid">
                   <a class="card wikipedia-card" href="https://en.wikipedia.org/wiki/Fairy_tale"><span class="brand-icon wiki-icon">W</span>$wikipediaLabel</a>
-                  <a class="card youtube-card" href="https://www.youtube.com/@disneykids"><span class="brand-icon youtube-icon"></span>$youtubeLabel</a>
-                  <a class="card pbs-card" href="https://pbskids.org"><span class="brand-icon emoji-icon">🎬</span>$pbsLabel</a>
+                  <a class="card youtube-card" href="https://youtube.com/@disneychannelanimation?feature=shared"><span class="brand-icon youtube-icon"></span>$youtubeLabel</a>
+                  <a class="card cartoon-games-card" href="https://cartoongames.io/"><span class="brand-icon emoji-icon">🎮</span>$cartoonGamesLabel</a>
                   <a class="card history-card" href="kinder://history"><span class="brand-icon emoji-icon">🕒</span>$historyLabel</a>
                 </div>
               </main>
