@@ -42,9 +42,19 @@ data class BookmarkItem(
     val url: String
 )
 
-data class CalmTheme(
-    val id: String,
-    val titleRes: Int,
+enum class SearchEngine(
+    val displayName: String,
+    val buttonLabel: String,
+    val searchUrl: String,
+    val queryParameter: String,
+    val homeUrl: String
+) {
+    GOOGLE("Google", "G", "https://www.google.com/search", "q", "https://www.google.com"),
+    YANDEX("Яндекс", "Я", "https://yandex.ru/search/", "text", "https://yandex.ru"),
+    STARTPAGE("Startpage", "S", "https://www.startpage.com/sp/search", "query", "https://www.startpage.com")
+}
+
+data class DarkPalette(
     val toolbarBg: String,
     val pageBg: String,
     val cardBg: String,
@@ -64,6 +74,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var tvDnsBadge: TextView
     private lateinit var tvBlockedCounter: TextView
     private lateinit var btnTabs: Button
+    private lateinit var btnSearchEngine: Button
 
     private val tabs = mutableListOf<BrowserTab>()
     private val webViews = mutableMapOf<Int, WebView>()
@@ -73,17 +84,13 @@ class MainActivity : AppCompatActivity() {
 
     private val prefs by lazy { getSharedPreferences("kinder_browser_prefs", Context.MODE_PRIVATE) }
 
-    private val calmThemes = listOf(
-        CalmTheme("sage_mist", R.string.theme_sage_mist, "#E6EFEA", "#F4F8F6", "#FFFFFF", "#1E2D26", "#52685E", "#4F7A68"),
-        CalmTheme("warm_oat", R.string.theme_warm_oat, "#EFE9DF", "#FAF7F2", "#FFFFFF", "#2D2720", "#6B6054", "#8A6D4B"),
-        CalmTheme("sky_cloud", R.string.theme_sky_cloud, "#E4EEF5", "#F3F8FB", "#FFFFFF", "#1D2B36", "#4F6575", "#4B7694"),
-        CalmTheme("lavender_soft", R.string.theme_lavender_soft, "#ECE8F5", "#F7F5FC", "#FFFFFF", "#272236", "#5D5575", "#6B5B95"),
-        CalmTheme("peach_sand", R.string.theme_peach_sand, "#F5E8E1", "#FCF6F2", "#FFFFFF", "#332520", "#6E574E", "#9C6654"),
-        CalmTheme("mint_breeze", R.string.theme_mint_breeze, "#E3F1EE", "#F2FAF8", "#FFFFFF", "#1B2E2B", "#4C6964", "#3E7C71"),
-        CalmTheme("butter_cream", R.string.theme_butter_cream, "#F4EFE0", "#FCF9F0", "#FFFFFF", "#302B1D", "#696047", "#8C7A3E"),
-        CalmTheme("rose_clay", R.string.theme_rose_clay, "#F2E6E8", "#FAF4F5", "#FFFFFF", "#302226", "#6B5259", "#8E5A68"),
-        CalmTheme("slate_calm", R.string.theme_slate_calm, "#232B36", "#181E26", "#222A35", "#E6ECF2", "#9AA8B8", "#6B9AC4"),
-        CalmTheme("forest_dusk", R.string.theme_forest_dusk, "#202C28", "#151D1A", "#1E2925", "#E3ECE8", "#96ABA3", "#649682")
+    private val darkPalette = DarkPalette(
+        toolbarBg = "#182038",
+        pageBg = "#0F1423",
+        cardBg = "#182038",
+        textPrimary = "#F1F5F9",
+        textSecondary = "#94A3B8",
+        accent = "#38BDF8"
     )
 
     private fun getProvider(): DnsProvider {
@@ -91,9 +98,9 @@ class MainActivity : AppCompatActivity() {
         return DnsProvider.entries.firstOrNull { it.id == saved } ?: DnsProvider.YANDEX_FAMILY
     }
 
-    private fun getCurrentTheme(): CalmTheme {
-        val savedId = prefs.getString("calm_theme_id", calmThemes.first().id)
-        return calmThemes.firstOrNull { it.id == savedId } ?: calmThemes.first()
+    private fun getSearchEngine(): SearchEngine {
+        val saved = prefs.getString("search_engine", SearchEngine.GOOGLE.name)
+        return SearchEngine.entries.firstOrNull { it.name == saved } ?: SearchEngine.GOOGLE
     }
 
     private fun applyDeviceLocale() {
@@ -120,9 +127,11 @@ class MainActivity : AppCompatActivity() {
         tvDnsBadge = findViewById(R.id.tvDnsBadge)
         tvBlockedCounter = findViewById(R.id.tvBlockedCounter)
         btnTabs = findViewById(R.id.btnTabs)
+        btnSearchEngine = findViewById(R.id.btnSearchEngine)
 
         setupControls()
-        applyThemeToUi(getCurrentTheme())
+        applyThemeToUi(darkPalette)
+        updateSearchEngineButton()
         updateStatusBar()
 
         val initialTab = BrowserTab(id = 1, title = getString(R.string.home_title), isHome = true)
@@ -356,8 +365,8 @@ class MainActivity : AppCompatActivity() {
         findViewById<ImageButton>(R.id.btnBookmarks).setOnClickListener {
             showBookmarksDialog()
         }
-        findViewById<ImageButton>(R.id.btnTheme).setOnClickListener {
-            showThemePickerDialog()
+        btnSearchEngine.setOnClickListener {
+            showSearchEngineDialog()
         }
         btnTabs.setOnClickListener {
             showTabsDialog()
@@ -397,11 +406,8 @@ class MainActivity : AppCompatActivity() {
             "https://$text"
         } else {
             val encoded = Uri.encode(text)
-            if (getProvider() == DnsProvider.YANDEX_FAMILY) {
-                "https://yandex.ru/search/?text=$encoded&fyandex=1"
-            } else {
-                "https://www.startpage.com/sp/search?query=$encoded"
-            }
+            val engine = getSearchEngine()
+            "${engine.searchUrl}?${engine.queryParameter}=$encoded"
         }
         webViews[activeTabId]?.loadUrl(FamilyDnsFilter.enforceSafeSearch(url))
     }
@@ -474,19 +480,20 @@ class MainActivity : AppCompatActivity() {
             .show()
     }
 
-    private fun showThemePickerDialog() {
-        val names = calmThemes.map { getString(it.titleRes) }.toTypedArray()
-        var selectedIdx = calmThemes.indexOf(getCurrentTheme()).coerceAtLeast(0)
+    private fun showSearchEngineDialog() {
+        val engines = SearchEngine.entries
+        val names = engines.map { it.displayName }.toTypedArray()
+        var selectedIdx = engines.indexOf(getSearchEngine()).coerceAtLeast(0)
 
         AlertDialog.Builder(this)
-            .setTitle(R.string.theme_dialog_title)
+            .setTitle(R.string.search_engine_title)
             .setSingleChoiceItems(names, selectedIdx) { _, which ->
                 selectedIdx = which
             }
             .setPositiveButton(R.string.btn_save) { _, _ ->
-                val chosen = calmThemes[selectedIdx]
-                prefs.edit().putString("calm_theme_id", chosen.id).apply()
-                applyThemeToUi(chosen)
+                val selected = engines[selectedIdx]
+                prefs.edit().putString("search_engine", selected.name).apply()
+                updateSearchEngineButton()
                 val tab = tabs.firstOrNull { it.id == activeTabId }
                 val wv = webViews[activeTabId]
                 if (tab != null && tab.isHome && wv != null) {
@@ -497,7 +504,13 @@ class MainActivity : AppCompatActivity() {
             .show()
     }
 
-    private fun applyThemeToUi(theme: CalmTheme) {
+    private fun updateSearchEngineButton() {
+        val engine = getSearchEngine()
+        btnSearchEngine.text = engine.buttonLabel
+        btnSearchEngine.contentDescription = getString(R.string.search_engine_button_desc, engine.displayName)
+    }
+
+    private fun applyThemeToUi(theme: DarkPalette) {
         val barColor = Color.parseColor(theme.toolbarBg)
         val pageColor = Color.parseColor(theme.pageBg)
         val textColor = Color.parseColor(theme.textPrimary)
@@ -513,6 +526,7 @@ class MainActivity : AppCompatActivity() {
         tvDnsBadge.setTextColor(textColor)
         tvBlockedCounter.setTextColor(subTextColor)
         btnTabs.setTextColor(textColor)
+        btnSearchEngine.setTextColor(textColor)
     }
 
     private fun updateStatusBar() {
@@ -526,13 +540,16 @@ class MainActivity : AppCompatActivity() {
         tab.currentUrl = ""
         urlInput.setText("")
 
-        val theme = getCurrentTheme()
+        val theme = darkPalette
+        val engine = getSearchEngine()
         val title = getString(R.string.home_title)
         val subtitle = getString(R.string.home_subtitle)
-        val wikiLabel = getString(R.string.site_wikipedia)
-        val disneyLabel = getString(R.string.site_disney)
+        val snowQueenLabel = getString(R.string.site_snow_queen)
+        val youtubeLabel = getString(R.string.site_youtube_disney)
         val kidsSiteLabel = getString(R.string.site_kids_show)
         val searchLabel = getString(R.string.site_kids_search)
+        val searchHint = getString(R.string.home_search_hint)
+        val searchButtonLabel = getString(R.string.home_search_button)
 
         val html = """
             <!DOCTYPE html>
@@ -540,35 +557,57 @@ class MainActivity : AppCompatActivity() {
             <head>
               <meta name="viewport" content="width=device-width, initial-scale=1.0">
               <style>
+                * { box-sizing: border-box; }
                 body {
-                  margin: 0; padding: 24px 16px;
+                  margin: 0; min-height: 100vh; padding: 24px 16px;
+                  display: flex; align-items: center; justify-content: center;
                   font-family: -apple-system, Roboto, sans-serif;
                   background: ${theme.pageBg}; color: ${theme.textPrimary}; text-align: center;
                 }
-                h1 { font-size: 21px; margin: 6px 0; font-weight: 600; }
+                main { width: 100%; max-width: 440px; }
+                h1 { font-size: 23px; margin: 0 0 8px; font-weight: 700; }
                 p { font-size: 14px; color: ${theme.textSecondary}; margin: 0 0 22px; }
+                form {
+                  display: flex; gap: 8px; width: 100%; margin: 0 auto 22px;
+                }
+                input[type=search] {
+                  flex: 1; min-width: 0; padding: 13px 15px; border-radius: 14px;
+                  border: 1px solid #334155; background: ${theme.cardBg};
+                  color: ${theme.textPrimary}; font-size: 15px;
+                }
+                input[type=search]::placeholder { color: ${theme.textSecondary}; }
+                button[type=submit] {
+                  padding: 0 16px; border: 0; border-radius: 14px;
+                  background: ${theme.accent}; color: #0F1423; font-size: 14px; font-weight: 700;
+                }
                 .grid {
-                  display: grid; grid-template-columns: repeat(2, 1fr);
-                  gap: 12px; max-width: 420px; margin: 0 auto;
+                  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+                  gap: 12px; width: 100%; margin: 0 auto;
                 }
                 a.card {
-                  display: block; padding: 18px 12px; border-radius: 16px;
+                  display: flex; min-height: 94px; padding: 16px 10px; border-radius: 16px;
+                  align-items: center; justify-content: center; flex-direction: column;
                   background: ${theme.cardBg}; color: ${theme.textPrimary}; text-decoration: none;
-                  font-weight: 600; font-size: 14px;
-                  border: 1px solid ${theme.accent};
+                  font-weight: 600; font-size: 14px; border: 1px solid ${theme.accent};
                 }
-                a.card span { display: block; font-size: 22px; margin-bottom: 6px; }
+                a.card span { display: block; font-size: 24px; margin-bottom: 7px; }
               </style>
             </head>
             <body>
-              <h1>$title</h1>
-              <p>$subtitle</p>
-              <div class="grid">
-                <a class="card" href="https://ru.wikipedia.org"><span>📘</span>$wikiLabel</a>
-                <a class="card" href="https://www.disney.com"><span>✨</span>$disneyLabel</a>
-                <a class="card" href="https://pbskids.org"><span>🎬</span>$kidsSiteLabel</a>
-                <a class="card" href="https://www.startpage.com"><span>🔎</span>$searchLabel</a>
-              </div>
+              <main>
+                <h1>$title</h1>
+                <p>$subtitle</p>
+                <form action="${engine.searchUrl}" method="get">
+                  <input type="search" name="${engine.queryParameter}" placeholder="$searchHint" aria-label="$searchHint" required>
+                  <button type="submit">$searchButtonLabel</button>
+                </form>
+                <div class="grid">
+                  <a class="card" href="https://en.wikipedia.org/wiki/The_Snow_Queen"><span>📘</span>$snowQueenLabel</a>
+                  <a class="card" href="https://www.youtube.com/@disneykids"><span>▶️</span>$youtubeLabel</a>
+                  <a class="card" href="https://pbskids.org"><span>🎬</span>$kidsSiteLabel</a>
+                  <a class="card" href="${engine.homeUrl}"><span>🔎</span>$searchLabel</a>
+                </div>
+              </main>
             </body>
             </html>
         """.trimIndent()
@@ -576,7 +615,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun buildBlockedHtml(host: String, providerName: String): String {
-        val theme = getCurrentTheme()
+        val theme = darkPalette
         val title = getString(R.string.blocked_title)
         val desc = getString(R.string.blocked_desc, host, providerName)
         return """

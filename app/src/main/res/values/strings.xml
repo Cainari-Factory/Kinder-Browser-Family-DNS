@@ -9,19 +9,22 @@
     <string name="cd_go">Перейти</string>
     <string name="cd_back">Назад</string>
 
-    <string name="url_hint">Поиск или адрес сайта</string>
+    <string name="url_hint">Адрес сайта или поиск</string>
 
     <string name="btn_bookmark_add">В закладки</string>
     <string name="btn_bookmarks">Закладки</string>
-    <string name="btn_theme">Тема</string>
     <string name="btn_new_tab">Новая вкладка</string>
     <string name="btn_close_tab">Закрыть вкладку</string>
     <string name="btn_save">Сохранить</string>
     <string name="btn_copy_log">Скопировать лог</string>
     <string name="btn_close_app">Закрыть приложение</string>
 
+    <string name="search_engine_title">Выберите поисковую систему</string>
+    <string name="search_engine_button_desc">Поисковая система: %1$s. Нажмите, чтобы изменить.</string>
+    <string name="home_search_hint">Что вы хотите найти?</string>
+    <string name="home_search_button">Искать</string>
+
     <string name="tabs_dialog_title">Вкладок: %1$d</string>
-    <string name="theme_dialog_title">Выберите тему оформления</string>
     <string name="blocked_counter_fmt">Заблокировано: %1$d</string>
 
     <string name="blocked_title">Страница заблокирована</string>
@@ -31,8 +34,8 @@
     <string name="toast_download_blocked">Загрузка опасного файла заблокирована</string>
     <string name="toast_downloads_restricted">Загрузка файлов ограничена</string>
 
-    <string name="site_wikipedia">Википедия</string>
-    <string name="site_disney">Disney</string>
+    <string name="site_snow_queen">Википедия: Снежная королева (EN)</string>
+    <string name="site_youtube_disney">Disney на YouTube</string>
     <string name="site_kids_show">Детские шоу</string>
     <string name="site_kids_search">Поиск</string>
 
@@ -45,15 +48,4 @@
     <string name="toast_bookmarks_cleared">Закладки очищены</string>
     <string name="toast_bookmarks_empty">Список закладок пуст</string>
     <string name="toast_log_copied">Лог скопирован</string>
-
-    <string name="theme_sage_mist">Шалфейный туман</string>
-    <string name="theme_warm_oat">Тёплый овёс</string>
-    <string name="theme_sky_cloud">Небесное облако</string>
-    <string name="theme_lavender_soft">Мягкая лаванда</string>
-    <string name="theme_peach_sand">Персиковый песок</string>
-    <string name="theme_mint_breeze">Мятный бриз</string>
-    <string name="theme_butter_cream">Сливочный крем</string>
-    <string name="theme_rose_clay">Розовая глина</string>
-    <string name="theme_slate_calm">Спокойный сланец</string>
-    <string name="theme_forest_dusk">Лесные сумерки</string>
 </resources>

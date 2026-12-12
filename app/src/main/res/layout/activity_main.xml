@@ -130,14 +130,20 @@
             android:src="@android:drawable/ic_menu_save"
             android:tint="#E2E8F0" />
 
-        <ImageButton
-            android:id="@+id/btnTheme"
-            android:layout_width="44dp"
+        <Button
+            android:id="@+id/btnSearchEngine"
+            android:layout_width="48dp"
             android:layout_height="match_parent"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="@string/btn_theme"
-            android:src="@android:drawable/ic_menu_gallery"
-            android:tint="#38BDF8" />
+            android:contentDescription="@string/search_engine_title"
+            android:gravity="center"
+            android:minWidth="0dp"
+            android:paddingHorizontal="0dp"
+            android:text="G"
+            android:textAllCaps="false"
+            android:textColor="#38BDF8"
+            android:textSize="13sp"
+            android:textStyle="bold" />
 
         <Button
             android:id="@+id/btnTabs"
