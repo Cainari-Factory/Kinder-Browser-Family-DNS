@@ -376,6 +376,17 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+        findViewById<ImageButton>(R.id.btnRefresh).setOnClickListener {
+            val tab = tabs.firstOrNull { it.id == activeTabId }
+            val wv = webViews[activeTabId]
+            if (tab != null && wv != null) {
+                if (tab.isHome) {
+                    loadHomeIntoWebView(wv, tab)
+                } else {
+                    wv.reload()
+                }
+            }
+        }
         findViewById<ImageButton>(R.id.btnGo).setOnClickListener {
             navigateToInput(urlInput.text.toString())
         }
