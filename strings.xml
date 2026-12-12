@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Kinder Browser</string>
+    <string name="app_full_title">Kinder Browser — Семейный защитный DNS</string>
+    <string name="url_hint">Безопасный поиск или адрес сайта</string>
+    <string name="home_title">Kinder Browser</string>
+    <string name="home_subtitle">Безопасный интернет под защитой Семейного DNS</string>
+    <string name="blocked_title">Страница заблокирована</string>
+    <string name="blocked_desc">Доступ к %1$s ограничен фильтром %2$s для вашей безопасности.</string>
+    <string name="blocked_counter_fmt">Заблокировано: %1$d</string>
+    <string name="tabs_dialog_title">Открытые вкладки (%1$d)</string>
+    <string name="btn_new_tab">Новая вкладка</string>
+    <string name="btn_close_tab">Закрыть вкладку</string>
+    <string name="parental_pin_title">Родительский контроль</string>
+    <string name="parental_pin_message">Введите 4-значный PIN-код родителя (по умолчанию: 0000)</string>
+    <string name="pin_hint">PIN-код</string>
+    <string name="new_pin_hint">Новый PIN (4 цифры)</string>
+    <string name="parental_settings_title">Выбор Семейного DNS</string>
+    <string name="profile_child_short">Ребёнок 6–12</string>
+    <string name="profile_teen_short">Подросток 13–17</string>
+    <string name="btn_save">Сохранить</string>
+    <string name="btn_switch_profile">Сменить возраст</string>
+    <string name="btn_change_pin">Сменить PIN</string>
+    <string name="btn_copy_iban">Скопировать IBAN</string>
+    <string name="about_developer">Разработчик: Истратий Константин (Cainari Factory)</string>
+    <string name="support_voluntary_label">Добровольная поддержка проекта (MDL):</string>
+    <string name="toast_wrong_pin">Неверный PIN-код</string>
+    <string name="toast_dns_updated">Семейный DNS обновлён</string>
+    <string name="toast_pin_saved">PIN-код обновлён</string>
+    <string name="toast_pin_length">PIN должен состоять из 4 цифр</string>
+    <string name="toast_iban_copied">IBAN скопирован</string>
+    <string name="toast_download_blocked">Загрузка опасного файла заблокирована</string>
+    <string name="toast_downloads_restricted">Загрузка файлов ограничена в Kinder Browser</string>
+    <string name="toast_log_copied">Лог ошибки скопирован</string>
+    <string name="error_screen_title">Лог ошибки приложения</string>
+    <string name="btn_copy_log">Копировать лог</string>
+    <string name="btn_close_app">Закрыть</string>
+    <string name="cd_go">Перейти</string>
+    <string name="cd_back">Назад</string>
+    <string name="cd_forward">Вперёд</string>
+    <string name="cd_home">Главная</string>
+    <string name="cd_tabs">Вкладки</string>
+    <string name="cd_parental">Родительский контроль</string>
+    <string name="cd_info">О программе и поддержка</string>
+</resources>
