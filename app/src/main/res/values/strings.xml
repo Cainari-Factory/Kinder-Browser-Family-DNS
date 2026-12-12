@@ -54,4 +54,7 @@
     <string name="toast_dns_updated">Настройки фильтра обновлены</string>
     <string name="toast_pin_saved">PIN-код сохранён</string>
     <string name="toast_pin_length">PIN-код должен состоять из 4 цифр</string>
+    <string name="error_screen_title">Ошибка приложения</string>
+    <string name="btn_copy_log">Скопировать лог</string>
+    <string name="btn_close_app">Закрыть</string>
 </resources>
