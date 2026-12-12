@@ -6,6 +6,7 @@
     android:background="#0D1324">
 
     <LinearLayout
+        android:id="@+id/statusBar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="#13203D"
@@ -32,6 +33,7 @@
     </LinearLayout>
 
     <LinearLayout
+        android:id="@+id/topBar"
         android:layout_width="match_parent"
         android:layout_height="52dp"
         android:gravity="center_vertical"
@@ -79,11 +81,22 @@
         android:layout_weight="1" />
 
     <LinearLayout
+        android:id="@+id/bottomBar"
         android:layout_width="match_parent"
         android:layout_height="52dp"
         android:background="#13203D"
         android:gravity="center"
         android:orientation="horizontal">
+
+        <ImageButton
+            android:id="@+id/btnHome"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/cd_home"
+            android:src="@android:drawable/ic_menu_compass"
+            android:tint="#38BDF8" />
 
         <ImageButton
             android:id="@+id/btnBack"
@@ -96,23 +109,32 @@
             android:tint="#E2E8F0" />
 
         <ImageButton
-            android:id="@+id/btnForward"
+            android:id="@+id/btnBookmarkAdd"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="@string/cd_forward"
-            android:src="@android:drawable/ic_media_next"
+            android:contentDescription="@string/btn_bookmark_add"
+            android:src="@android:drawable/btn_star_big_off" />
+
+        <ImageButton
+            android:id="@+id/btnBookmarks"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/btn_bookmarks"
+            android:src="@android:drawable/ic_menu_save"
             android:tint="#E2E8F0" />
 
         <ImageButton
-            android:id="@+id/btnHome"
+            android:id="@+id/btnTheme"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="@string/cd_home"
-            android:src="@android:drawable/ic_menu_compass"
+            android:contentDescription="@string/btn_theme"
+            android:src="@android:drawable/ic_menu_gallery"
             android:tint="#38BDF8" />
 
         <Button
@@ -136,15 +158,5 @@
             android:contentDescription="@string/cd_parental"
             android:src="@android:drawable/ic_lock_lock"
             android:tint="#38BDF8" />
-
-        <ImageButton
-            android:id="@+id/btnInfo"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="@string/cd_info"
-            android:src="@android:drawable/ic_menu_info_details"
-            android:tint="#E2E8F0" />
     </LinearLayout>
 </LinearLayout>
