@@ -1,60 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Kinder Browser</string>
-    <string name="home_title">Детский браузер</string>
-    <string name="home_subtitle">Спокойные страницы и безопасный поиск</string>
-    <string name="url_hint">Введите запрос или адрес сайта</string>
+    <string name="home_title">Kinder Browser</string>
+    <string name="home_subtitle">Безопасный семейный браузер</string>
+
+    <string name="url_hint">Введите адрес или запрос</string>
     <string name="cd_go">Перейти</string>
-    <string name="cd_home">Главная</string>
     <string name="cd_back">Назад</string>
+    <string name="cd_forward">Вперёд</string>
+    <string name="cd_home">Домой</string>
     <string name="cd_tabs">Вкладки</string>
-    <string name="cd_parental">Настройки родителей</string>
+    <string name="cd_parental">Семейный DNS</string>
+
     <string name="btn_bookmark_add">В закладки</string>
     <string name="btn_bookmarks">Закладки</string>
     <string name="btn_theme">Тема</string>
     <string name="btn_new_tab">Новая вкладка</string>
     <string name="btn_close_tab">Закрыть вкладку</string>
-    <string name="tabs_dialog_title">Вкладки (%1$d)</string>
-    <string name="profile_child_short">Ребёнок</string>
-    <string name="profile_teen_short">Подросток</string>
-    <string name="blocked_counter_fmt">Блокировок: %1$d</string>
-    <string name="blocked_title">Страница заблокирована</string>
-    <string name="blocked_desc">Адрес %1$s заблокирован фильтром %2$s.</string>
-    <string name="toast_download_blocked">Скачивание опасных файлов заблокировано.</string>
-    <string name="toast_downloads_restricted">Скачивание файлов ограничено.</string>
-    <string name="toast_bookmark_no_page">Откройте сайт, чтобы добавить его в закладки.</string>
-    <string name="toast_bookmark_saved">Добавлено в закладки</string>
-    <string name="toast_bookmarks_empty">Закладок пока нет</string>
-    <string name="toast_bookmarks_cleared">Закладки очищены</string>
-    <string name="bookmarks_dialog_title">Закладки</string>
-    <string name="btn_clear_bookmarks">Очистить</string>
-    <string name="theme_dialog_title">Выберите спокойную тему (10)</string>
-    <string name="theme_sage_mist">1. Шалфей и туман</string>
-    <string name="theme_warm_oat">2. Тёплый овёс</string>
-    <string name="theme_sky_cloud">3. Мягкое небо</string>
-    <string name="theme_lavender_soft">4. Тихая лаванда</string>
-    <string name="theme_peach_sand">5. Песочный персик</string>
-    <string name="theme_mint_breeze">6. Мятный бриз</string>
-    <string name="theme_butter_cream">7. Сливочный крем</string>
-    <string name="theme_rose_clay">8. Розовая глина</string>
-    <string name="theme_slate_calm">9. Тёмный сланец</string>
-    <string name="theme_forest_dusk">10. Лесные сумерки</string>
-    <string name="site_wikipedia">Wikipedia</string>
-    <string name="site_disney">Disney</string>
-    <string name="site_kids_show">PBS Kids</string>
-    <string name="site_kids_search">Startpage</string>
-    <string name="parental_pin_title">PIN-код родителей</string>
-    <string name="parental_pin_message">Введите 4-значный PIN-код</string>
-    <string name="pin_hint">0000</string>
-    <string name="new_pin_hint">Новый PIN (4 цифры)</string>
-    <string name="parental_settings_title">Настройки фильтрации</string>
     <string name="btn_save">Сохранить</string>
-    <string name="btn_switch_profile">Сменить профиль</string>
-    <string name="btn_change_pin">Сменить PIN</string>
-    <string name="toast_wrong_pin">Неверный PIN-код</string>
-    <string name="toast_dns_updated">Настройки фильтра обновлены</string>
-    <string name="toast_pin_saved">PIN-код сохранён</string>
-    <string name="toast_pin_length">PIN-код должен состоять из 4 цифр</string>
-    <string name="error_screen_title">Ошибка приложения</string>
-    <string name="btn_copy_log">Скопировать лог</string>
-    <string name="btn_close_app">Закрыть</string>
+
+    <string name="tabs_dialog_title">Вкладок: %1$d</string>
+    <string name="theme_dialog_title">Выберите тему оформления</string>
+    <string name="blocked_counter_fmt">Заблокировано: %1$d</string>
+
+    <string name="blocked_title">Страница заблокирована</string>
+    <string name="blocked_desc">Домен %1$s заблокирован фильтром %2$s.</string>
+
+    <string name="toast_download_blocked">Загрузка опасного файла заблокирована</string>
+    <string name="toast_downloads_restricted">Загрузка файлов ограничена</string>
+
+    <string name="site_wikipedia">Википедия</string>
+    <string name="site_disney">Disney</string>
+    <string name="site_kids_show">Детские шоу</string>
+    <string name="site_kids_search">Поиск</string>
+
+    <string name="theme_sage_mist">Шалфейный туман</string>
+    <string name="theme_warm_oat">Тёплый овёс</string>
+    <string name="theme_sky_cloud">Небесное облако</string>
+    <string name="theme_lavender_soft">Мягкая лаванда</string>
+    <string name="theme_peach_sand">Персиковый песок</string>
+    <string name="theme_mint_breeze">Мятный бриз</string>
+    <string name="theme_butter_cream">Сливочный крем</string>
+    <string name="theme_rose_clay">Розовая глина</string>
+    <string name="theme_slate_calm">Спокойный сланец</string>
+    <string name="theme_forest_dusk">Лесные сумерки</string>
 </resources>
