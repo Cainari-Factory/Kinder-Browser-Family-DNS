@@ -20,10 +20,12 @@
     <string name="btn_copy_log">Скопировать лог</string>
     <string name="btn_close_app">Закрыть приложение</string>
 
-    <string name="tabs_dialog_title">Вкладок: %1<LaTex>d</string>     <string name="theme_dialog_title">Выберите тему оформления</string>     <string name="blocked_counter_fmt">Заблокировано: %1</LaTex>d</string>
+    <string name="tabs_dialog_title">Вкладок: %1$d</string>
+    <string name="theme_dialog_title">Выберите тему оформления</string>
+    <string name="blocked_counter_fmt">Заблокировано: %1$d</string>
 
     <string name="blocked_title">Страница заблокирована</string>
-    <string name="blocked_desc">Домен %1<LaTex>s заблокирован фильтром %2</LaTex>s.</string>
+    <string name="blocked_desc">Домен %1$s заблокирован фильтром %2$s.</string>
     <string name="error_screen_title">Ошибка</string>
 
     <string name="toast_download_blocked">Загрузка опасного файла заблокирована</string>
