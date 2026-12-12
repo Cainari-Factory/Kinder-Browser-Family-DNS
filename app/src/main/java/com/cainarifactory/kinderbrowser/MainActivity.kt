@@ -211,7 +211,7 @@ class MainActivity : AppCompatActivity() {
                     val host = uri.host ?: return null
                     val provider = getProvider()
 
-                    if (!FamilyDnsFilter.isHostAllowed(host, provider, DnsProvider.entries.first())) {
+                    if (!FamilyDnsFilter.isHostAllowed(host, provider, AgeProfile.CHILD)) {
                         runOnUiThread {
                             blockedCountSession++
                             updateStatusBar()

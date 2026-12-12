@@ -36,6 +36,16 @@
     <string name="site_kids_show">Детские шоу</string>
     <string name="site_kids_search">Поиск</string>
 
+    <string name="bookmarks_dialog_title">Закладки</string>
+    <string name="btn_clear_bookmarks">Очистить закладки</string>
+    <string name="home_title">Kinder Browser</string>
+    <string name="home_subtitle">Безопасный браузер для детей и всей семьи</string>
+    <string name="toast_bookmark_no_page">Сначала откройте страницу, чтобы добавить её в закладки</string>
+    <string name="toast_bookmark_saved">Страница сохранена в закладках</string>
+    <string name="toast_bookmarks_cleared">Закладки очищены</string>
+    <string name="toast_bookmarks_empty">Список закладок пуст</string>
+    <string name="toast_log_copied">Лог скопирован</string>
+
     <string name="theme_sage_mist">Шалфейный туман</string>
     <string name="theme_warm_oat">Тёплый овёс</string>
     <string name="theme_sky_cloud">Небесное облако</string>
