@@ -30,6 +30,16 @@
             android:layout_height="wrap_content"
             android:textColor="#94A3B8"
             android:textSize="12sp" />
+
+        <ImageButton
+            android:id="@+id/btnAbout"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/about_support_title"
+            android:src="@drawable/ic_info"
+            android:tooltipText="@string/about_support_title"
+            android:tint="#38BDF8" />
     </LinearLayout>
 
     <LinearLayout
@@ -91,11 +101,20 @@
 
         <ImageButton
             android:id="@+id/btnBack"
-            android:layout_width="44dp"
+            android:layout_width="40dp"
             android:layout_height="match_parent"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/cd_back"
-            android:src="@android:drawable/ic_media_previous"
+            android:src="@drawable/ic_arrow_back"
+            android:tint="#E2E8F0" />
+
+        <ImageButton
+            android:id="@+id/btnHome"
+            android:layout_width="40dp"
+            android:layout_height="match_parent"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/cd_home"
+            android:src="@drawable/ic_home"
             android:tint="#E2E8F0" />
 
         <Space
@@ -104,17 +123,8 @@
             android:layout_weight="1" />
 
         <ImageButton
-            android:id="@+id/btnHome"
-            android:layout_width="44dp"
-            android:layout_height="match_parent"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="@string/cd_home"
-            android:src="@android:drawable/ic_menu_compass"
-            android:tint="#38BDF8" />
-
-        <ImageButton
             android:id="@+id/btnBookmarkAdd"
-            android:layout_width="44dp"
+            android:layout_width="40dp"
             android:layout_height="match_parent"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/btn_bookmark_add"
@@ -123,7 +133,7 @@
 
         <ImageButton
             android:id="@+id/btnBookmarks"
-            android:layout_width="44dp"
+            android:layout_width="40dp"
             android:layout_height="match_parent"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/btn_bookmarks"
@@ -132,7 +142,7 @@
 
         <Button
             android:id="@+id/btnSearchEngine"
-            android:layout_width="48dp"
+            android:layout_width="40dp"
             android:layout_height="match_parent"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/search_engine_title"
@@ -147,7 +157,7 @@
 
         <Button
             android:id="@+id/btnTabs"
-            android:layout_width="48dp"
+            android:layout_width="40dp"
             android:layout_height="match_parent"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/cd_tabs"
@@ -159,7 +169,7 @@
 
         <ImageButton
             android:id="@+id/btnParental"
-            android:layout_width="44dp"
+            android:layout_width="40dp"
             android:layout_height="match_parent"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/cd_parental"
@@ -173,11 +183,11 @@
 
         <ImageButton
             android:id="@+id/btnForward"
-            android:layout_width="44dp"
+            android:layout_width="40dp"
             android:layout_height="match_parent"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/cd_forward"
-            android:src="@android:drawable/ic_media_next"
+            android:src="@drawable/ic_arrow_forward"
             android:tint="#E2E8F0" />
     </LinearLayout>
 </LinearLayout>

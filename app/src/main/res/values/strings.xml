@@ -10,23 +10,26 @@
     <string name="cd_back">Назад</string>
 
     <string name="url_hint">Адрес сайта или поиск</string>
-
     <string name="btn_bookmark_add">В закладки</string>
     <string name="btn_bookmarks">Закладки</string>
     <string name="btn_new_tab">Новая вкладка</string>
     <string name="btn_close_tab">Закрыть вкладку</string>
     <string name="btn_save">Сохранить</string>
+    <string name="btn_apply">Применить</string>
     <string name="btn_copy_log">Скопировать лог</string>
     <string name="btn_close_app">Закрыть приложение</string>
 
     <string name="search_engine_title">Выберите поисковую систему</string>
     <string name="search_engine_button_desc">Поисковая система: %1$s. Нажмите, чтобы изменить.</string>
+    <string name="engine_google">Google</string>
+    <string name="engine_yandex">Яндекс</string>
+    <string name="engine_yandex_short">Я</string>
+    <string name="engine_startpage">Startpage</string>
     <string name="home_search_hint">Что вы хотите найти?</string>
     <string name="home_search_button">Искать</string>
 
     <string name="tabs_dialog_title">Вкладок: %1$d</string>
     <string name="blocked_counter_fmt">Заблокировано: %1$d</string>
-
     <string name="blocked_title">Страница заблокирована</string>
     <string name="blocked_desc">Домен %1$s заблокирован фильтром %2$s.</string>
     <string name="error_screen_title">Ошибка</string>
@@ -34,18 +37,37 @@
     <string name="toast_download_blocked">Загрузка опасного файла заблокирована</string>
     <string name="toast_downloads_restricted">Загрузка файлов ограничена</string>
 
-    <string name="site_snow_queen">Википедия: Снежная королева (EN)</string>
-    <string name="site_youtube_disney">Disney на YouTube</string>
-    <string name="site_kids_show">Детские шоу</string>
-    <string name="site_kids_search">Поиск</string>
+    <string name="site_wikipedia">Википедия</string>
+    <string name="site_youtube">YouTube</string>
+    <string name="site_kids_show">PBS Kids</string>
+    <string name="site_history">История</string>
+    <string name="home_title">Kinder Browser</string>
+    <string name="home_subtitle">Безопасный браузер для детей и всей семьи</string>
 
     <string name="bookmarks_dialog_title">Закладки</string>
     <string name="btn_clear_bookmarks">Очистить закладки</string>
-    <string name="home_title">Kinder Browser</string>
-    <string name="home_subtitle">Безопасный браузер для детей и всей семьи</string>
     <string name="toast_bookmark_no_page">Сначала откройте страницу, чтобы добавить её в закладки</string>
     <string name="toast_bookmark_saved">Страница сохранена в закладках</string>
     <string name="toast_bookmarks_cleared">Закладки очищены</string>
     <string name="toast_bookmarks_empty">Список закладок пуст</string>
     <string name="toast_log_copied">Лог скопирован</string>
+
+    <string name="dns_yandex_family">Яндекс.DNS (Семейный)</string>
+    <string name="dns_adguard_family">AdGuard Family DNS</string>
+    <string name="dns_opendns_family">OpenDNS FamilyShield</string>
+    <string name="dns_provider_choice">%1$s (Семейный)</string>
+    <string name="dns_select_title">Выберите семейный DNS</string>
+    <string name="dns_status">🛡️ Семейный DNS — %1$s</string>
+    <string name="toast_dns_updated">Семейный DNS обновлён</string>
+
+    <string name="history_title">История просмотра</string>
+    <string name="history_empty">История пока пуста</string>
+    <string name="history_clear">Очистить историю</string>
+    <string name="history_cleared">История очищена</string>
+
+    <string name="about_support_title">О приложении / Поддержка</string>
+    <string name="about_support_message">Kinder Browser — семейный браузер на Android WebView. Он применяет семейные DNS-проверки и безопасный поиск. История просмотров хранится в локальном хранилище приложения.\n\nПоддержать разработку:\nIBAN: MD37VI022520100012543MDL\nПолучатель: CONSTANTIN ISTRATII\nБанк: BC &quot;VictoriaBank&quot; S.A.\nSWIFT: VICBMD2X\n\nЧтобы сообщить об ошибке, нажмите кнопку ниже. Страница GitHub проекта доступна отдельной кнопкой.</string>
+    <string name="about_report_bug">Сообщить об ошибке</string>
+    <string name="about_star_github">GitHub / поставить звезду</string>
+    <string name="about_link_unavailable">Не удалось открыть ссылку</string>
 </resources>

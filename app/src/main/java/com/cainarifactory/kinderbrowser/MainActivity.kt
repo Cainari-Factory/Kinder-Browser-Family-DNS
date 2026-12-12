@@ -2,6 +2,7 @@ package com.cainarifactory.kinderbrowser
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.net.Uri
@@ -28,6 +29,8 @@ import androidx.appcompat.app.AppCompatActivity
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.ByteArrayInputStream
+import java.text.DateFormat
+import java.util.Date
 import java.util.Locale
 
 data class BrowserTab(
@@ -42,6 +45,12 @@ data class BookmarkItem(
     val url: String
 )
 
+data class HistoryItem(
+    val title: String,
+    val url: String,
+    val visitedAt: Long
+)
+
 enum class SearchEngine(
     val displayName: String,
     val buttonLabel: String,
@@ -50,7 +59,7 @@ enum class SearchEngine(
     val homeUrl: String
 ) {
     GOOGLE("Google", "G", "https://www.google.com/search", "q", "https://www.google.com"),
-    YANDEX("Яндекс", "Я", "https://yandex.ru/search/", "text", "https://yandex.ru"),
+    YANDEX("Yandex", "Y", "https://yandex.ru/search/", "text", "https://yandex.ru"),
     STARTPAGE("Startpage", "S", "https://www.startpage.com/sp/search", "query", "https://www.startpage.com")
 }
 
@@ -226,7 +235,7 @@ class MainActivity : AppCompatActivity() {
                             updateStatusBar()
                         }
                         if (request.isForMainFrame) {
-                            val html = buildBlockedHtml(host, provider.displayName)
+                            val html = buildBlockedHtml(host, providerDisplayName(provider))
                             return WebResourceResponse(
                                 "text/html",
                                 "UTF-8",
@@ -239,7 +248,12 @@ class MainActivity : AppCompatActivity() {
                 }
 
                 override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
-                    val url = request?.url?.toString() ?: return false
+                    val uri = request?.url ?: return false
+                    if (uri.scheme == "kinder" && uri.host == "history") {
+                        showHistoryDialog()
+                        return true
+                    }
+                    val url = uri.toString()
                     if (FamilyDnsFilter.isDangerousDownload(url)) {
                         Toast.makeText(this@MainActivity, R.string.toast_download_blocked, Toast.LENGTH_LONG).show()
                         return true
@@ -259,6 +273,13 @@ class MainActivity : AppCompatActivity() {
                         if (view == webViews[activeTabId]) {
                             urlInput.setText(url)
                         }
+                    }
+                }
+
+                override fun onPageFinished(view: WebView?, url: String?) {
+                    if (!url.isNullOrBlank() && (url.startsWith("https://") || url.startsWith("http://"))) {
+                        tab.currentUrl = url
+                        recordHistory(url, tab.title)
                     }
                 }
             }
@@ -355,10 +376,9 @@ class MainActivity : AppCompatActivity() {
         findViewById<ImageButton>(R.id.btnHome).setOnClickListener {
             val tab = tabs.firstOrNull { it.id == activeTabId }
             val wv = webViews[activeTabId]
-            if (tab != null && wv != null) {
-                loadHomeIntoWebView(wv, tab)
-            }
+            if (tab != null && wv != null) loadHomeIntoWebView(wv, tab)
         }
+        findViewById<ImageButton>(R.id.btnAbout).setOnClickListener { showAboutDialog() }
         findViewById<ImageButton>(R.id.btnBookmarkAdd).setOnClickListener {
             addCurrentPageToBookmarks()
         }
@@ -376,21 +396,33 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun providerDisplayName(provider: DnsProvider): String = when (provider) {
+        DnsProvider.YANDEX_FAMILY -> getString(R.string.dns_yandex_family)
+        DnsProvider.ADGUARD_FAMILY -> getString(R.string.dns_adguard_family)
+        DnsProvider.OPENDNS_FAMILY -> getString(R.string.dns_opendns_family)
+    }
+
+    private fun searchEngineDisplayName(engine: SearchEngine): String = when (engine) {
+        SearchEngine.GOOGLE -> getString(R.string.engine_google)
+        SearchEngine.YANDEX -> getString(R.string.engine_yandex)
+        SearchEngine.STARTPAGE -> getString(R.string.engine_startpage)
+    }
+
     private fun showDnsDialog() {
         val providers = DnsProvider.entries
-        val names = providers.map { "${it.displayName} (Семейный)" }.toTypedArray()
+        val names = providers.map { getString(R.string.dns_provider_choice, providerDisplayName(it)) }.toTypedArray()
         var selectedIdx = providers.indexOf(getProvider()).coerceAtLeast(0)
 
         AlertDialog.Builder(this)
-            .setTitle("Выберите семейный DNS")
+            .setTitle(R.string.dns_select_title)
             .setSingleChoiceItems(names, selectedIdx) { _, which ->
                 selectedIdx = which
             }
-            .setPositiveButton("Применить") { _, _ ->
+            .setPositiveButton(R.string.btn_apply) { _, _ ->
                 prefs.edit().putString("dns_provider", providers[selectedIdx].id).apply()
                 FamilyDnsFilter.clearCache()
                 updateStatusBar()
-                Toast.makeText(this, "Семейный DNS обновлен", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, R.string.toast_dns_updated, Toast.LENGTH_SHORT).show()
             }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
@@ -480,9 +512,99 @@ class MainActivity : AppCompatActivity() {
             .show()
     }
 
+    private fun loadHistory(): MutableList<HistoryItem> {
+        val raw = prefs.getString("history_json", null) ?: return mutableListOf()
+        return try {
+            val arr = JSONArray(raw)
+            val list = mutableListOf<HistoryItem>()
+            for (i in 0 until arr.length()) {
+                val obj = arr.optJSONObject(i) ?: continue
+                val url = obj.optString("url").trim()
+                if (url.startsWith("http://") || url.startsWith("https://")) {
+                    list.add(
+                        HistoryItem(
+                            title = obj.optString("title").trim().ifEmpty { url },
+                            url = url,
+                            visitedAt = obj.optLong("visitedAt", 0L)
+                        )
+                    )
+                }
+            }
+            list
+        } catch (_: Exception) {
+            mutableListOf()
+        }
+    }
+
+    private fun saveHistory(items: List<HistoryItem>) {
+        val arr = JSONArray()
+        items.take(100).forEach { item ->
+            arr.put(JSONObject().apply {
+                put("title", item.title)
+                put("url", item.url)
+                put("visitedAt", item.visitedAt)
+            })
+        }
+        prefs.edit().putString("history_json", arr.toString()).apply()
+    }
+
+    private fun recordHistory(url: String, title: String) {
+        if (!url.startsWith("http://") && !url.startsWith("https://")) return
+        val items = loadHistory()
+        items.removeAll { it.url.equals(url, ignoreCase = true) }
+        items.add(0, HistoryItem(title = title.trim().ifEmpty { url }, url = url, visitedAt = System.currentTimeMillis()))
+        saveHistory(items)
+    }
+
+    private fun showHistoryDialog() {
+        val items = loadHistory()
+        if (items.isEmpty()) {
+            Toast.makeText(this, R.string.history_empty, Toast.LENGTH_SHORT).show()
+            return
+        }
+        val labels = items.map { item ->
+            val date = if (item.visitedAt > 0L) DateFormat.getDateTimeInstance().format(Date(item.visitedAt)) else ""
+            if (date.isEmpty()) "${item.title}\n${item.url}" else "${item.title}\n${item.url}\n$date"
+        }.toTypedArray()
+
+        AlertDialog.Builder(this)
+            .setTitle(R.string.history_title)
+            .setItems(labels) { _, which ->
+                webViews[activeTabId]?.loadUrl(FamilyDnsFilter.enforceSafeSearch(items[which].url))
+            }
+            .setNeutralButton(R.string.history_clear) { _, _ ->
+                saveHistory(emptyList())
+                Toast.makeText(this, R.string.history_cleared, Toast.LENGTH_SHORT).show()
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    private fun showAboutDialog() {
+        AlertDialog.Builder(this)
+            .setTitle(R.string.about_support_title)
+            .setMessage(R.string.about_support_message)
+            .setPositiveButton(R.string.about_report_bug) { _, _ ->
+                openExternalLink("https://github.com/Cainari-Factory/Kinder-Browser-Family-DNS/issues/new")
+            }
+            .setNeutralButton(R.string.about_star_github) { _, _ ->
+                openExternalLink("https://github.com/Cainari-Factory/Kinder-Browser-Family-DNS")
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    private fun openExternalLink(url: String) {
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+        } catch (_: Exception) {
+            Toast.makeText(this, R.string.about_link_unavailable, Toast.LENGTH_SHORT).show()
+        }
+    }
+
     private fun showSearchEngineDialog() {
         val engines = SearchEngine.entries
-        val names = engines.map { it.displayName }.toTypedArray()
+        val names = engines.map { searchEngineDisplayName(it) }.toTypedArray()
         var selectedIdx = engines.indexOf(getSearchEngine()).coerceAtLeast(0)
 
         AlertDialog.Builder(this)
@@ -506,8 +628,12 @@ class MainActivity : AppCompatActivity() {
 
     private fun updateSearchEngineButton() {
         val engine = getSearchEngine()
-        btnSearchEngine.text = engine.buttonLabel
-        btnSearchEngine.contentDescription = getString(R.string.search_engine_button_desc, engine.displayName)
+        btnSearchEngine.text = if (engine == SearchEngine.YANDEX) {
+            getString(R.string.engine_yandex_short)
+        } else {
+            engine.buttonLabel
+        }
+        btnSearchEngine.contentDescription = getString(R.string.search_engine_button_desc, searchEngineDisplayName(engine))
     }
 
     private fun applyThemeToUi(theme: DarkPalette) {
@@ -530,7 +656,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun updateStatusBar() {
-        tvDnsBadge.text = "🛡️ Семейный DNS — ${getProvider().displayName}"
+        tvDnsBadge.text = getString(R.string.dns_status, providerDisplayName(getProvider()))
         tvBlockedCounter.text = getString(R.string.blocked_counter_fmt, blockedCountSession)
     }
 
@@ -544,10 +670,10 @@ class MainActivity : AppCompatActivity() {
         val engine = getSearchEngine()
         val title = getString(R.string.home_title)
         val subtitle = getString(R.string.home_subtitle)
-        val snowQueenLabel = getString(R.string.site_snow_queen)
-        val youtubeLabel = getString(R.string.site_youtube_disney)
-        val kidsSiteLabel = getString(R.string.site_kids_show)
-        val searchLabel = getString(R.string.site_kids_search)
+        val wikipediaLabel = getString(R.string.site_wikipedia)
+        val youtubeLabel = getString(R.string.site_youtube)
+        val pbsLabel = getString(R.string.site_kids_show)
+        val historyLabel = getString(R.string.site_history)
         val searchHint = getString(R.string.home_search_hint)
         val searchButtonLabel = getString(R.string.home_search_button)
 
@@ -567,9 +693,7 @@ class MainActivity : AppCompatActivity() {
                 main { width: 100%; max-width: 440px; }
                 h1 { font-size: 23px; margin: 0 0 8px; font-weight: 700; }
                 p { font-size: 14px; color: ${theme.textSecondary}; margin: 0 0 22px; }
-                form {
-                  display: flex; gap: 8px; width: 100%; margin: 0 auto 22px;
-                }
+                form { display: flex; gap: 8px; width: 100%; margin: 0 auto 22px; }
                 input[type=search] {
                   flex: 1; min-width: 0; padding: 13px 15px; border-radius: 14px;
                   border: 1px solid #334155; background: ${theme.cardBg};
@@ -590,7 +714,23 @@ class MainActivity : AppCompatActivity() {
                   background: ${theme.cardBg}; color: ${theme.textPrimary}; text-decoration: none;
                   font-weight: 600; font-size: 14px; border: 1px solid ${theme.accent};
                 }
-                a.card span { display: block; font-size: 24px; margin-bottom: 7px; }
+                a.card .brand-icon { display: flex; width: 46px; height: 34px; margin-bottom: 8px; align-items: center; justify-content: center; }
+                a.wikipedia-card { background: #F8F9FA; color: #202122; border-color: #A2A9B1; }
+                .wiki-icon {
+                  width: 46px !important; height: 46px !important; border-radius: 50%;
+                  background: #FFFFFF; border: 1px solid #A2A9B1; color: #202122;
+                  font-family: Georgia, serif; font-size: 34px; font-weight: 400;
+                }
+                a.youtube-card { background: #181818; color: #FFFFFF; border-color: #FF0033; }
+                .youtube-icon { position: relative; width: 44px !important; height: 30px !important; border-radius: 8px; background: #FF0033; }
+                .youtube-icon::after {
+                  content: ""; position: absolute; left: 18px; top: 7px;
+                  border-top: 8px solid transparent; border-bottom: 8px solid transparent;
+                  border-left: 12px solid #FFFFFF;
+                }
+                a.pbs-card { border-color: #00A8E0; }
+                a.history-card { border-color: #8B7CF6; }
+                .emoji-icon { font-size: 29px; }
               </style>
             </head>
             <body>
@@ -602,10 +742,10 @@ class MainActivity : AppCompatActivity() {
                   <button type="submit">$searchButtonLabel</button>
                 </form>
                 <div class="grid">
-                  <a class="card" href="https://en.wikipedia.org/wiki/The_Snow_Queen"><span>📘</span>$snowQueenLabel</a>
-                  <a class="card" href="https://www.youtube.com/@disneykids"><span>▶️</span>$youtubeLabel</a>
-                  <a class="card" href="https://pbskids.org"><span>🎬</span>$kidsSiteLabel</a>
-                  <a class="card" href="${engine.homeUrl}"><span>🔎</span>$searchLabel</a>
+                  <a class="card wikipedia-card" href="https://en.wikipedia.org/wiki/Fairy_tale"><span class="brand-icon wiki-icon">W</span>$wikipediaLabel</a>
+                  <a class="card youtube-card" href="https://www.youtube.com/@disneykids"><span class="brand-icon youtube-icon"></span>$youtubeLabel</a>
+                  <a class="card pbs-card" href="https://pbskids.org"><span class="brand-icon emoji-icon">🎬</span>$pbsLabel</a>
+                  <a class="card history-card" href="kinder://history"><span class="brand-icon emoji-icon">🕒</span>$historyLabel</a>
                 </div>
               </main>
             </body>

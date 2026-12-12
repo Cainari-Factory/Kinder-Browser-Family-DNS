@@ -1,29 +1,51 @@
-# Kinder Browser — Family Safe Web Browser
+# Kinder Browser — Family Web Browser for Android
 
-![GitHub stars](https://img.shields.io/github/stars/Cainari-Factory/Kinder-Browser-Family-DNS?style=social)
+[![GitHub stars](https://img.shields.io/github/stars/Cainari-Factory/Kinder-Browser-Family-DNS?style=social)](https://github.com/Cainari-Factory/Kinder-Browser-Family-DNS)
 
-Safe Android web browser built on Chromium (WebView) with built-in Family DNS-over-HTTPS protection and calm design.
+Kinder Browser is an Android browser built with WebView and a dark interface. It checks domains through Family DNS-over-HTTPS in the app. It also applies SafeSearch for supported search engines and restricts downloads.
 
-## Features & Content Filtering
-- **Family DNS Protection**: Choose between trusted family DNS providers (Yandex Family, AdGuard Family, OpenDNS Family) to block adult content, phishing, and malicious domains at the network level.
-- **SafeSearch Enforcement**: Automatically enforces strict SafeSearch parameters for supported search engines.
-- **Download Restrictions**: Blocks potentially dangerous downloads and restricts general file downloads for younger users.
+## Browsing and family DNS
 
-## Child-Friendly Interface
-- **Calm Visual Themes**: Features 10 soft, non-intrusive color themes designed to be comfortable for children's eyes.
-- **Simplified Navigation**: Essential buttons for Home, Back, Forward, Bookmarks, and Tabs. No complex menus or clutter.
-- **Local Start Page**: Launch directly into a clean start page with quick access to pre-approved child-friendly educational and entertainment resources.
+- **Family DNS-over-HTTPS:** Configure the DNS provider and choose an available profile in the app. Domain checks are handled by the browser app.
+- **SafeSearch:** The browser applies SafeSearch settings for supported search engines.
+- **Downloads:** Potentially dangerous downloads are blocked. Other downloads are restricted.
+- **Tabs and bookmarks:** Open multiple tabs and save bookmarks.
 
-## Parental Controls
-- **Easy DNS Switching**: Change or update the active family DNS provider directly within the app without needing a PIN.
-- **Multi-Tab Support**: Manage multiple browsing tabs cleanly.
+Filtering and SafeSearch depend on the selected provider and supported search engines. Adults should supervise children’s browsing. No filtering system blocks every unsuitable page.
 
-## Support & Donations
-If you would like to support the development of this browser, you can contribute to the creator directly:
-- **IBAN**: MD37VI022520100012543MDL
-- **Beneficiary**: CONSTANTIN ISTRATII
-- **Bank**: BC "VictoriaBank" S.A.
-- **SWIFT**: VICBMD2X
+## Home screen and navigation
 
-## Questions, Bug Reports & Feedback
-For technical issues, bug reports, or feature requests, you can join our community on Discord: [Join Discord](https://discord.gg/8RvHEBgu)
+The home screen provides shortcuts to:
+
+- [Wikipedia: Fairy tale](https://en.wikipedia.org/wiki/Fairy_tale)
+- [YouTube — Disney Kids](https://www.youtube.com/@DisneyKids)
+- [PBS KIDS](https://pbskids.org/)
+- Browsing history
+
+The bottom navigation bar includes **Home**, **Back**, **Forward**, **Bookmarks**, **Tabs**, and **Family DNS**. The browser uses a dark theme.
+
+## History and language
+
+Browsing history is saved automatically in the app’s local storage. The interface supports Russian and English and selects between them using the device language.
+
+## About and support
+
+The **About/Support** button opens the app description, bug-report link, GitHub project link, and donation details.
+
+- Report a bug: [Open a GitHub issue](https://github.com/Cainari-Factory/Kinder-Browser-Family-DNS/issues/new)
+- Project: [Kinder-Browser-Family-DNS](https://github.com/Cainari-Factory/Kinder-Browser-Family-DNS) — star the project on GitHub if you find it useful.
+
+### Donations
+
+- **IBAN:** `MD37VI022520100012543MDL`
+- **Beneficiary:** `CONSTANTIN ISTRATII`
+- **Bank:** `BC "VictoriaBank" S.A.`
+- **SWIFT:** `VICBMD2X`
+
+## Automated UI test
+
+GitHub Actions installs the APK on an Android 35 emulator and runs 500 randomized UI events with Android Monkey. The workflow stops if it detects an app crash or an ANR.
+
+## Privacy and child safety
+
+History is stored in the app on the device. DNS queries go to the configured DNS-over-HTTPS provider. Websites receive information as part of normal browsing. Adults should review the settings and supervise children’s browsing.

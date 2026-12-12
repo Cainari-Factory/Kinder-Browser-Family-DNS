@@ -35,6 +35,38 @@ jobs:
       - name: Build Debug APK
         run: /tmp/gradle-8.10.2/bin/gradle --no-daemon assembleDebug
 
+      - name: Enable KVM for Android emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Run Android Monkey stress test
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: |
+            set -o pipefail
+            adb install -r app/build/outputs/apk/debug/app-debug.apk
+            adb shell am start -W -n com.cainarifactory.kinderbrowser/.MainActivity
+            sleep 2
+            adb shell monkey -p com.cainarifactory.kinderbrowser --throttle 100 --pct-syskeys 0 --pct-appswitch 0 --pct-nav 10 --pct-touch 65 --pct-motion 25 -v 500 | tee monkey-test.log
+            if grep -qE '// CRASH:|// NOT RESPONDING:|ANR in' monkey-test.log; then exit 1; fi
+            adb shell pidof com.cainarifactory.kinderbrowser >/dev/null
+
+      - name: Upload Monkey test log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: KinderBrowser-monkey-test-log
+          path: monkey-test.log
+          if-no-files-found: ignore
+
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
@@ -48,9 +80,9 @@ jobs:
           name: Kinder Browser — Family Protecting DNS v1.0 (build #${{ github.run_number }})
           body: |
             Automated build #${{ github.run_number }} by **Cainari Factory** (Constantin Istratii).
-            - Family DNS-over-HTTPS (AdGuard Family, OpenDNS FamilyShield, Yandex Family)
-            - Parental PIN Control, SafeSearch & Multi-Tab Navigation
-            - Discord: https://discord.gg/8RvHEBgu
+            - In-app Family DNS-over-HTTPS checks, SafeSearch & download restrictions
+            - Home, bookmarks, local browsing history & multi-tab navigation
+            - About/support information and GitHub bug-report link
           files: app/build/outputs/apk/debug/app-debug.apk
           overwrite_files: true
           make_latest: true
