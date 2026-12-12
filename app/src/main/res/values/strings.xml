@@ -1,10 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Kinder Browser</string>
+    <string name="app_name" translatable="false">Kinder Browser</string>
     <string name="cd_home">Домой</string>
     <string name="cd_tabs">Вкладки</string>
     <string name="cd_parental">Семейный DNS</string>
-    <string name="cd_forward">Вперед</string>
+    <string name="cd_forward">Вперёд</string>
+    <string name="cd_go">Перейти</string>
+    <string name="cd_back">Назад</string>
 
     <string name="btn_bookmark_add">В закладки</string>
     <string name="btn_bookmarks">Закладки</string>
