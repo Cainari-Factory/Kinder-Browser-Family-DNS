@@ -1,5 +1,7 @@
 # Kinder Browser — Family Safe Web Browser
 
+![GitHub stars](https://img.shields.io/github/stars/Cainari-Factory/Kinder-Browser-Family-DNS?style=social)
+
 Safe Android web browser built on Chromium (WebView) with built-in Family DNS-over-HTTPS protection and calm design.
 
 ## Features & Content Filtering
@@ -15,3 +17,13 @@ Safe Android web browser built on Chromium (WebView) with built-in Family DNS-ov
 ## Parental Controls
 - **Easy DNS Switching**: Change or update the active family DNS provider directly within the app without needing a PIN.
 - **Multi-Tab Support**: Manage multiple browsing tabs cleanly.
+
+## Support & Donations
+If you would like to support the development of this browser, you can contribute to the creator directly:
+- **IBAN**: MD37VI022520100012543MDL
+- **Beneficiary**: CONSTANTIN ISTRATII
+- **Bank**: BC "VictoriaBank" S.A.
+- **SWIFT**: VICBMD2X
+
+## Questions, Bug Reports & Feedback
+For technical issues, bug reports, or feature requests, you can join our community on Discord: [Join Discord](https://discord.gg/8RvHEBgu)
