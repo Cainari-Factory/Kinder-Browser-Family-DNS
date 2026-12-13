@@ -147,6 +147,13 @@ class MainActivity : AppCompatActivity() {
         tabs.add(initialTab)
         switchToTab(initialTab.id, loadHomeIfNew = true)
 
+        BrowserDohProxy.configure(applicationContext, getProvider()) { ready ->
+            updateStatusBar()
+            if (!ready) {
+                Toast.makeText(this, R.string.toast_dns_unavailable, Toast.LENGTH_LONG).show()
+            }
+        }
+
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 val wv = webViews[activeTabId]
@@ -229,6 +236,18 @@ class MainActivity : AppCompatActivity() {
                     val host = uri.host ?: return null
                     val provider = getProvider()
 
+                    if ((uri.scheme == "http" || uri.scheme == "https") && !BrowserDohProxy.isReady) {
+                        if (request.isForMainFrame) {
+                            val message = getString(R.string.toast_dns_unavailable)
+                            return WebResourceResponse(
+                                "text/plain",
+                                "UTF-8",
+                                ByteArrayInputStream(message.toByteArray(Charsets.UTF_8))
+                            )
+                        }
+                        return WebResourceResponse("text/plain", "UTF-8", ByteArrayInputStream(ByteArray(0)))
+                    }
+
                     if (!FamilyDnsFilter.isHostAllowed(host, provider, AgeProfile.CHILD)) {
                         runOnUiThread {
                             blockedCountSession++
@@ -251,6 +270,10 @@ class MainActivity : AppCompatActivity() {
                     val uri = request?.url ?: return false
                     if (uri.scheme == "kinder" && uri.host == "history") {
                         showHistoryDialog()
+                        return true
+                    }
+                    if ((uri.scheme == "http" || uri.scheme == "https") && !BrowserDohProxy.isReady) {
+                        Toast.makeText(this@MainActivity, R.string.toast_dns_unavailable, Toast.LENGTH_LONG).show()
                         return true
                     }
                     val url = uri.toString()
@@ -419,10 +442,18 @@ class MainActivity : AppCompatActivity() {
                 selectedIdx = which
             }
             .setPositiveButton(R.string.btn_apply) { _, _ ->
-                prefs.edit().putString("dns_provider", providers[selectedIdx].id).apply()
+                val selectedProvider = providers[selectedIdx]
+                prefs.edit().putString("dns_provider", selectedProvider.id).apply()
                 FamilyDnsFilter.clearCache()
-                updateStatusBar()
-                Toast.makeText(this, R.string.toast_dns_updated, Toast.LENGTH_SHORT).show()
+                BrowserDohProxy.selectProvider(applicationContext, selectedProvider) { ready ->
+                    updateStatusBar()
+                    if (ready) {
+                        webViews[activeTabId]?.reload()
+                        Toast.makeText(this, R.string.toast_dns_updated, Toast.LENGTH_SHORT).show()
+                    } else {
+                        Toast.makeText(this, R.string.toast_dns_unavailable, Toast.LENGTH_LONG).show()
+                    }
+                }
             }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
@@ -431,6 +462,10 @@ class MainActivity : AppCompatActivity() {
     private fun navigateToInput(rawInput: String) {
         val text = rawInput.trim()
         if (text.isEmpty()) return
+        if (!BrowserDohProxy.isReady) {
+            Toast.makeText(this, R.string.toast_dns_unavailable, Toast.LENGTH_LONG).show()
+            return
+        }
 
         val url = if (text.startsWith("http://") || text.startsWith("https://")) {
             text
@@ -656,7 +691,11 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun updateStatusBar() {
-        tvDnsBadge.text = getString(R.string.dns_status, providerDisplayName(getProvider()))
+        tvDnsBadge.text = if (BrowserDohProxy.isReady) {
+            getString(R.string.dns_status, providerDisplayName(getProvider()))
+        } else {
+            getString(R.string.dns_status_unavailable)
+        }
         tvBlockedCounter.text = getString(R.string.blocked_counter_fmt, blockedCountSession)
     }
 

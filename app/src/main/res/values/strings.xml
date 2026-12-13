@@ -57,8 +57,10 @@
     <string name="dns_opendns_family">OpenDNS FamilyShield</string>
     <string name="dns_provider_choice">%1$s (Семейный)</string>
     <string name="dns_select_title">Выберите семейный DNS</string>
-    <string name="dns_status">🛡️ Семейный DNS — %1$s</string>
+    <string name="dns_status">🛡️ DNS браузера — %1$s</string>
+    <string name="dns_status_unavailable">DNS браузера недоступен</string>
     <string name="toast_dns_updated">Семейный DNS обновлён</string>
+    <string name="toast_dns_unavailable">Не удалось включить DNS браузера. Сайты не будут открываться, чтобы не обходить выбранную защиту.</string>
 
     <string name="history_title">История просмотра</string>
     <string name="history_empty">История пока пуста</string>
@@ -66,7 +68,7 @@
     <string name="history_cleared">История очищена</string>
 
     <string name="about_support_title">О приложении / Поддержка</string>
-    <string name="about_support_message">Kinder Browser — семейный браузер на Android WebView. Он применяет семейные DNS-проверки и безопасный поиск. История просмотров хранится в локальном хранилище приложения.\n\nПоддержать разработку:\nIBAN: MD37VI022520100012543MDL\nПолучатель: CONSTANTIN ISTRATII\nБанк: BC &quot;VictoriaBank&quot; S.A.\nSWIFT: VICBMD2X\n\nЧтобы сообщить об ошибке, нажмите кнопку ниже. Страница GitHub проекта доступна отдельной кнопкой.</string>
+    <string name="about_support_message">Kinder Browser — семейный браузер на Android WebView. Выбранный DNS-over-HTTPS применяется только к запросам сайтов внутри браузера и не меняет DNS Wi‑Fi/мобильной сети или других приложений. История просмотров хранится в локальном хранилище приложения.\n\nПоддержать разработку:\nIBAN: MD37VI022520100012543MDL\nПолучатель: CONSTANTIN ISTRATII\nБанк: BC &quot;VictoriaBank&quot; S.A.\nSWIFT: VICBMD2X\n\nЧтобы сообщить об ошибке, нажмите кнопку ниже. Страница GitHub проекта доступна отдельной кнопкой.</string>
     <string name="about_report_bug">Сообщить об ошибке</string>
     <string name="about_star_github">GitHub / поставить звезду</string>
     <string name="about_link_unavailable">Не удалось открыть ссылку</string>

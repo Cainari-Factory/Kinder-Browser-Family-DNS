@@ -48,7 +48,7 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_2
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          emulator-options: -no-window -gpu off -noaudio -no-boot-anim -no-snapshot -no-snapshot-save -camera-back none
           disable-animations: true
           script: bash .github/scripts/run-monkey-test.sh
 
@@ -71,11 +71,12 @@ jobs:
       - name: Publish APK to Releases
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0
-          name: Kinder Browser — Family Protecting DNS v1.0 (build #${{ github.run_number }})
+          tag_name: v1.1
+          name: Kinder Browser — Browser-only Family DNS v1.1 (build #${{ github.run_number }})
           body: |
             Automated build #${{ github.run_number }} by **Cainari Factory** (Constantin Istratii).
-            - In-app Family DNS-over-HTTPS checks, SafeSearch & download restrictions
+            - Browser-only Family DNS-over-HTTPS using Yandex Family, AdGuard Family, or OpenDNS FamilyShield
+            - SafeSearch & download restrictions
             - Home, bookmarks, local browsing history & multi-tab navigation
             - About/support information and GitHub bug-report link
           files: app/build/outputs/apk/debug/app-debug.apk

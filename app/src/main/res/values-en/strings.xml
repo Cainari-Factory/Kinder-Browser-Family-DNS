@@ -57,8 +57,10 @@
     <string name="dns_opendns_family">OpenDNS FamilyShield</string>
     <string name="dns_provider_choice">%1$s (Family)</string>
     <string name="dns_select_title">Choose family DNS</string>
-    <string name="dns_status">🛡️ Family DNS — %1$s</string>
+    <string name="dns_status">🛡️ Browser DNS — %1$s</string>
+    <string name="dns_status_unavailable">Browser DNS unavailable</string>
     <string name="toast_dns_updated">Family DNS updated</string>
+    <string name="toast_dns_unavailable">Could not enable browser DNS. Websites will stay blocked rather than bypass the selected protection.</string>
 
     <string name="history_title">Browsing history</string>
     <string name="history_empty">Your history is empty</string>
@@ -66,7 +68,7 @@
     <string name="history_cleared">History cleared</string>
 
     <string name="about_support_title">About / Support</string>
-    <string name="about_support_message">Kinder Browser is a family browser built with Android WebView. It applies family DNS checks and SafeSearch settings. Browsing history is stored in the app’s local storage.\n\nSupport development:\nIBAN: MD37VI022520100012543MDL\nBeneficiary: CONSTANTIN ISTRATII\nBank: BC &quot;VictoriaBank&quot; S.A.\nSWIFT: VICBMD2X\n\nTo report a bug, use the button below. The project’s GitHub page is available from the other button.</string>
+    <string name="about_support_message">Kinder Browser is a family browser built with Android WebView. The selected DNS-over-HTTPS resolver applies only to website requests inside this browser; it does not change Wi-Fi/mobile DNS or other apps. Browsing history is stored in the app’s local storage.\n\nSupport development:\nIBAN: MD37VI022520100012543MDL\nBeneficiary: CONSTANTIN ISTRATII\nBank: BC &quot;VictoriaBank&quot; S.A.\nSWIFT: VICBMD2X\n\nTo report a bug, use the button below. The project’s GitHub page is available from the other button.</string>
     <string name="about_report_bug">Report a bug</string>
     <string name="about_star_github">GitHub / Star</string>
     <string name="about_link_unavailable">Could not open the link</string>
