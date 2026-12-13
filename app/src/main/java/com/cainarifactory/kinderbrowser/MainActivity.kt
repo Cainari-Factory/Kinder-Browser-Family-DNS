@@ -1,21 +1,14 @@
 package com.cainarifactory.kinderbrowser
 
-import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
-import android.graphics.Bitmap
 import android.graphics.Color
 import android.net.Uri
 import android.os.Bundle
+import android.util.Base64
 import android.view.KeyEvent
 import android.view.View
 import android.view.inputmethod.EditorInfo
-import android.webkit.WebChromeClient
-import android.webkit.WebResourceRequest
-import android.webkit.WebResourceResponse
-import android.webkit.WebSettings
-import android.webkit.WebView
-import android.webkit.WebViewClient
 import android.widget.Button
 import android.widget.EditText
 import android.widget.FrameLayout
@@ -26,9 +19,12 @@ import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import org.mozilla.geckoview.AllowOrDeny
+import org.mozilla.geckoview.GeckoResult
+import org.mozilla.geckoview.GeckoSession
+import org.mozilla.geckoview.GeckoView
 import org.json.JSONArray
 import org.json.JSONObject
-import java.io.ByteArrayInputStream
 import java.text.DateFormat
 import java.util.Date
 import java.util.Locale
@@ -37,7 +33,9 @@ data class BrowserTab(
     val id: Int,
     var title: String,
     var currentUrl: String = "",
-    var isHome: Boolean = true
+    var isHome: Boolean = true,
+    var canGoBack: Boolean = false,
+    var canGoForward: Boolean = false
 )
 
 data class BookmarkItem(
@@ -86,10 +84,12 @@ class MainActivity : AppCompatActivity() {
     private lateinit var btnSearchEngine: Button
 
     private val tabs = mutableListOf<BrowserTab>()
-    private val webViews = mutableMapOf<Int, WebView>()
+    private val sessions = mutableMapOf<Int, GeckoSession>()
+    private val geckoViews = mutableMapOf<Int, GeckoView>()
     private var activeTabId: Int = 1
     private var nextTabId: Int = 2
     private var blockedCountSession: Int = 0
+    private var geckoRuntimeReady: Boolean = false
 
     private val prefs by lazy { getSharedPreferences("kinder_browser_prefs", Context.MODE_PRIVATE) }
 
@@ -121,7 +121,6 @@ class MainActivity : AppCompatActivity() {
         resources.updateConfiguration(config, resources.displayMetrics)
     }
 
-    @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         applyDeviceLocale()
         super.onCreate(savedInstanceState)
@@ -141,24 +140,17 @@ class MainActivity : AppCompatActivity() {
         setupControls()
         applyThemeToUi(darkPalette)
         updateSearchEngineButton()
-        updateStatusBar()
 
         val initialTab = BrowserTab(id = 1, title = getString(R.string.home_title), isHome = true)
         tabs.add(initialTab)
         switchToTab(initialTab.id, loadHomeIfNew = true)
 
-        BrowserDohProxy.configure(applicationContext, getProvider()) { ready ->
-            updateStatusBar()
-            if (!ready) {
-                Toast.makeText(this, R.string.toast_dns_unavailable, Toast.LENGTH_LONG).show()
-            }
-        }
-
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
-                val wv = webViews[activeTabId]
-                if (wv != null && wv.canGoBack()) {
-                    wv.goBack()
+                val tab = tabs.firstOrNull { it.id == activeTabId }
+                val session = sessions[activeTabId]
+                if (session != null && tab?.canGoBack == true) {
+                    session.goBack()
                 } else if (tabs.size > 1) {
                     closeTab(activeTabId)
                 } else {
@@ -169,153 +161,98 @@ class MainActivity : AppCompatActivity() {
         })
     }
 
-    @SuppressLint("SetJavaScriptEnabled")
-    private fun createTabWebView(tab: BrowserTab): WebView {
-        val wv = WebView(this).apply {
-            layoutParams = FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.MATCH_PARENT,
-                FrameLayout.LayoutParams.MATCH_PARENT
-            )
-            settings.apply {
-                javaScriptEnabled = true
-                domStorageEnabled = true
-                allowFileAccess = false
-                allowContentAccess = false
-                builtInZoomControls = true
-                displayZoomControls = false
-                useWideViewPort = true
-                loadWithOverviewMode = true
-                mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
-                safeBrowsingEnabled = true
+    private fun createTabSession(tab: BrowserTab): GeckoSession {
+        val runtime = try {
+            (application as KinderBrowserApplication).getOrCreateGeckoRuntime(getProvider())
+                .also { geckoRuntimeReady = true }
+        } catch (_: Exception) {
+            geckoRuntimeReady = false
+            updateStatusBar()
+            Toast.makeText(this, R.string.toast_dns_unavailable, Toast.LENGTH_LONG).show()
+            throw IllegalStateException("Could not initialize the browser engine")
+        }
+
+        val session = GeckoSession()
+        session.open(runtime)
+        session.navigationDelegate = object : GeckoSession.NavigationDelegate {
+            override fun onCanGoBack(session: GeckoSession, canGoBack: Boolean) {
+                tab.canGoBack = canGoBack
             }
 
-            webChromeClient = object : WebChromeClient() {
-                private var customView: View? = null
-                private var customViewCallback: CustomViewCallback? = null
-
-                override fun onShowCustomView(view: View, callback: CustomViewCallback) {
-                    if (customView != null) {
-                        callback.onCustomViewHidden()
-                        return
-                    }
-                    customView = view
-                    customViewCallback = callback
-                    (window.decorView as FrameLayout).addView(view, FrameLayout.LayoutParams(-1, -1))
-                    webViewContainer.visibility = View.GONE
-                }
-
-                override fun onHideCustomView() {
-                    if (customView == null) return
-                    (window.decorView as FrameLayout).removeView(customView)
-                    customView = null
-                    customViewCallback?.onCustomViewHidden()
-                    webViewContainer.visibility = View.VISIBLE
-                }
-
-                override fun onProgressChanged(view: WebView?, newProgress: Int) {
-                    if (view == webViews[activeTabId]) {
-                        progressBar.visibility = if (newProgress < 100) View.VISIBLE else View.GONE
-                        progressBar.progress = newProgress
-                    }
-                }
-
-                override fun onReceivedTitle(view: WebView?, title: String?) {
-                    if (!title.isNullOrBlank() && !title.startsWith("data:")) {
-                        tab.title = title
-                        tab.isHome = false
-                    }
-                }
+            override fun onCanGoForward(session: GeckoSession, canGoForward: Boolean) {
+                tab.canGoForward = canGoForward
             }
 
-            webViewClient = object : WebViewClient() {
-                override fun shouldInterceptRequest(
-                    view: WebView?,
-                    request: WebResourceRequest?
-                ): WebResourceResponse? {
-                    val uri = request?.url ?: return null
-                    val host = uri.host ?: return null
-                    val provider = getProvider()
-
-                    if ((uri.scheme == "http" || uri.scheme == "https") && !BrowserDohProxy.isReady) {
-                        if (request.isForMainFrame) {
-                            val message = getString(R.string.toast_dns_unavailable)
-                            return WebResourceResponse(
-                                "text/plain",
-                                "UTF-8",
-                                ByteArrayInputStream(message.toByteArray(Charsets.UTF_8))
-                            )
-                        }
-                        return WebResourceResponse("text/plain", "UTF-8", ByteArrayInputStream(ByteArray(0)))
-                    }
-
-                    if (!FamilyDnsFilter.isHostAllowed(host, provider, AgeProfile.CHILD)) {
-                        runOnUiThread {
-                            blockedCountSession++
-                            updateStatusBar()
-                        }
-                        if (request.isForMainFrame) {
-                            val html = buildBlockedHtml(host, providerDisplayName(provider))
-                            return WebResourceResponse(
-                                "text/html",
-                                "UTF-8",
-                                ByteArrayInputStream(html.toByteArray(Charsets.UTF_8))
-                            )
-                        }
-                        return WebResourceResponse("text/plain", "UTF-8", ByteArrayInputStream(ByteArray(0)))
-                    }
-                    return null
+            override fun onLoadRequest(
+                session: GeckoSession,
+                request: GeckoSession.NavigationDelegate.LoadRequest
+            ): GeckoResult<AllowOrDeny>? {
+                val uri = Uri.parse(request.uri)
+                if (uri.scheme == "kinder" && uri.host == "history") {
+                    showHistoryDialog()
+                    return GeckoResult.deny()
                 }
 
-                override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
-                    val uri = request?.url ?: return false
-                    if (uri.scheme == "kinder" && uri.host == "history") {
-                        showHistoryDialog()
-                        return true
-                    }
-                    if ((uri.scheme == "http" || uri.scheme == "https") && !BrowserDohProxy.isReady) {
-                        Toast.makeText(this@MainActivity, R.string.toast_dns_unavailable, Toast.LENGTH_LONG).show()
-                        return true
-                    }
-                    val url = uri.toString()
-                    if (FamilyDnsFilter.isDangerousDownload(url)) {
-                        Toast.makeText(this@MainActivity, R.string.toast_download_blocked, Toast.LENGTH_LONG).show()
-                        return true
-                    }
-                    val safeUrl = FamilyDnsFilter.enforceSafeSearch(url)
-                    if (safeUrl != url) {
-                        view?.loadUrl(safeUrl)
-                        return true
-                    }
-                    return false
+                val scheme = uri.scheme?.lowercase()
+                if (scheme != "http" && scheme != "https" && scheme != "data" && scheme != "about") {
+                    return GeckoResult.deny()
                 }
 
-                override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
-                    if (url != null && !url.startsWith("data:") && !url.startsWith("about:")) {
-                        tab.currentUrl = url
-                        tab.isHome = false
-                        if (view == webViews[activeTabId]) {
-                            urlInput.setText(url)
-                        }
+                if (scheme == "http" || scheme == "https") {
+                    val safeUrl = FamilyDnsFilter.enforceSafeSearch(request.uri)
+                    if (safeUrl != request.uri) {
+                        session.loadUri(safeUrl)
+                        return GeckoResult.deny()
                     }
                 }
+                return null
+            }
+        }
 
-                override fun onPageFinished(view: WebView?, url: String?) {
-                    if (!url.isNullOrBlank() && (url.startsWith("https://") || url.startsWith("http://"))) {
-                        tab.currentUrl = url
-                        recordHistory(url, tab.title)
-                    }
+        session.contentDelegate = object : GeckoSession.ContentDelegate {
+            override fun onTitleChange(session: GeckoSession, title: String?) {
+                if (!title.isNullOrBlank() && !tab.currentUrl.startsWith("data:")) {
+                    tab.title = title
+                    tab.isHome = false
                 }
             }
 
-            setDownloadListener { url, _, _, _, _ ->
-                if (FamilyDnsFilter.isDangerousDownload(url)) {
-                    Toast.makeText(this@MainActivity, R.string.toast_download_blocked, Toast.LENGTH_LONG).show()
+            override fun onExternalResponse(session: GeckoSession, response: org.mozilla.geckoview.WebResponse) {
+                response.body?.let { runCatching { it.close() } }
+                val message = if (FamilyDnsFilter.isDangerousDownload(response.uri)) {
+                    R.string.toast_download_blocked
                 } else {
-                    Toast.makeText(this@MainActivity, R.string.toast_downloads_restricted, Toast.LENGTH_SHORT).show()
+                    R.string.toast_downloads_restricted
+                }
+                runOnUiThread { Toast.makeText(this@MainActivity, message, Toast.LENGTH_SHORT).show() }
+            }
+        }
+
+        session.progressDelegate = object : GeckoSession.ProgressDelegate {
+            override fun onPageStart(session: GeckoSession, url: String) {
+                if (!url.startsWith("data:") && !url.startsWith("about:")) {
+                    tab.currentUrl = url
+                    tab.isHome = false
+                    if (tab.id == activeTabId) urlInput.setText(url)
+                }
+            }
+
+            override fun onPageStop(session: GeckoSession, success: Boolean) {
+                progressBar.visibility = View.GONE
+                val url = tab.currentUrl
+                if (success && (url.startsWith("https://") || url.startsWith("http://"))) {
+                    recordHistory(url, tab.title)
+                }
+            }
+
+            override fun onProgressChange(session: GeckoSession, progress: Int) {
+                if (tab.id == activeTabId) {
+                    progressBar.visibility = if (progress < 100) View.VISIBLE else View.GONE
+                    progressBar.progress = progress
                 }
             }
         }
-        return wv
+        return session
     }
 
     private fun switchToTab(tabId: Int, loadHomeIfNew: Boolean = false) {
@@ -323,22 +260,42 @@ class MainActivity : AppCompatActivity() {
         activeTabId = tabId
         webViewContainer.removeAllViews()
 
-        val wv = webViews.getOrPut(tabId) {
-            val created = createTabWebView(tab)
-            if (loadHomeIfNew) {
-                loadHomeIntoWebView(created, tab)
+        try {
+            val existingSession = sessions[tabId]
+            val session = existingSession ?: createTabSession(tab).also { sessions[tabId] = it }
+            val view = geckoViews[tabId] ?: GeckoView(this).apply {
+                layoutParams = FrameLayout.LayoutParams(
+                    FrameLayout.LayoutParams.MATCH_PARENT,
+                    FrameLayout.LayoutParams.MATCH_PARENT
+                )
+                setSession(session)
+            }.also { geckoViews[tabId] = it }
+
+            webViewContainer.addView(view)
+            urlInput.setText(if (tab.isHome) "" else tab.currentUrl)
+            btnTabs.text = tabs.size.toString()
+
+            if (existingSession == null) {
+                if (tab.isHome || tab.currentUrl.isBlank()) {
+                    loadHomeIntoSession(session, tab)
+                } else {
+                    session.loadUri(FamilyDnsFilter.enforceSafeSearch(tab.currentUrl))
+                }
             }
-            created
+            geckoRuntimeReady = true
+        } catch (_: Exception) {
+            geckoRuntimeReady = false
+            updateStatusBar()
+            Toast.makeText(this, R.string.toast_dns_unavailable, Toast.LENGTH_LONG).show()
         }
-        webViewContainer.addView(wv)
-        urlInput.setText(if (tab.isHome) "" else tab.currentUrl)
-        btnTabs.text = tabs.size.toString()
+        updateStatusBar()
     }
 
     private fun closeTab(tabId: Int) {
         val idx = tabs.indexOfFirst { it.id == tabId }
         if (idx == -1) return
-        webViews.remove(tabId)?.destroy()
+        geckoViews.remove(tabId)?.let { webViewContainer.removeView(it) }
+        sessions.remove(tabId)?.let { runCatching { it.close() } }
         tabs.removeAt(idx)
         if (tabs.isEmpty()) {
             val fallback = BrowserTab(id = nextTabId++, title = getString(R.string.home_title), isHome = true)
@@ -389,34 +346,22 @@ class MainActivity : AppCompatActivity() {
             navigateToInput(urlInput.text.toString())
         }
         findViewById<ImageButton>(R.id.btnBack).setOnClickListener {
-            val wv = webViews[activeTabId]
-            if (wv != null && wv.canGoBack()) wv.goBack()
+            if (tabs.firstOrNull { it.id == activeTabId }?.canGoBack == true) sessions[activeTabId]?.goBack()
         }
         findViewById<ImageButton>(R.id.btnForward).setOnClickListener {
-            val wv = webViews[activeTabId]
-            if (wv != null && wv.canGoForward()) wv.goForward()
+            if (tabs.firstOrNull { it.id == activeTabId }?.canGoForward == true) sessions[activeTabId]?.goForward()
         }
         findViewById<ImageButton>(R.id.btnHome).setOnClickListener {
             val tab = tabs.firstOrNull { it.id == activeTabId }
-            val wv = webViews[activeTabId]
-            if (tab != null && wv != null) loadHomeIntoWebView(wv, tab)
+            val session = sessions[activeTabId]
+            if (tab != null && session != null) loadHomeIntoSession(session, tab)
         }
         findViewById<ImageButton>(R.id.btnAbout).setOnClickListener { showAboutDialog() }
-        findViewById<ImageButton>(R.id.btnBookmarkAdd).setOnClickListener {
-            addCurrentPageToBookmarks()
-        }
-        findViewById<ImageButton>(R.id.btnBookmarks).setOnClickListener {
-            showBookmarksDialog()
-        }
-        btnSearchEngine.setOnClickListener {
-            showSearchEngineDialog()
-        }
-        btnTabs.setOnClickListener {
-            showTabsDialog()
-        }
-        findViewById<ImageButton>(R.id.btnParental).setOnClickListener {
-            showDnsDialog()
-        }
+        findViewById<ImageButton>(R.id.btnBookmarkAdd).setOnClickListener { addCurrentPageToBookmarks() }
+        findViewById<ImageButton>(R.id.btnBookmarks).setOnClickListener { showBookmarksDialog() }
+        btnSearchEngine.setOnClickListener { showSearchEngineDialog() }
+        btnTabs.setOnClickListener { showTabsDialog() }
+        findViewById<ImageButton>(R.id.btnParental).setOnClickListener { showDnsDialog() }
     }
 
     private fun providerDisplayName(provider: DnsProvider): String = when (provider) {
@@ -438,21 +383,26 @@ class MainActivity : AppCompatActivity() {
 
         AlertDialog.Builder(this)
             .setTitle(R.string.dns_select_title)
-            .setSingleChoiceItems(names, selectedIdx) { _, which ->
-                selectedIdx = which
-            }
+            .setSingleChoiceItems(names, selectedIdx) { _, which -> selectedIdx = which }
             .setPositiveButton(R.string.btn_apply) { _, _ ->
                 val selectedProvider = providers[selectedIdx]
+                if (selectedProvider == getProvider()) return@setPositiveButton
                 prefs.edit().putString("dns_provider", selectedProvider.id).apply()
-                FamilyDnsFilter.clearCache()
-                BrowserDohProxy.selectProvider(applicationContext, selectedProvider) { ready ->
+
+                sessions.values.forEach { runCatching { it.close() } }
+                sessions.clear()
+                geckoViews.clear()
+                webViewContainer.removeAllViews()
+                geckoRuntimeReady = false
+
+                try {
+                    (application as KinderBrowserApplication).restartGeckoRuntime(selectedProvider)
+                    geckoRuntimeReady = true
+                    switchToTab(activeTabId)
+                    Toast.makeText(this, R.string.toast_dns_updated, Toast.LENGTH_SHORT).show()
+                } catch (_: Exception) {
                     updateStatusBar()
-                    if (ready) {
-                        webViews[activeTabId]?.reload()
-                        Toast.makeText(this, R.string.toast_dns_updated, Toast.LENGTH_SHORT).show()
-                    } else {
-                        Toast.makeText(this, R.string.toast_dns_unavailable, Toast.LENGTH_LONG).show()
-                    }
+                    Toast.makeText(this, R.string.toast_dns_unavailable, Toast.LENGTH_LONG).show()
                 }
             }
             .setNegativeButton(android.R.string.cancel, null)
@@ -462,7 +412,7 @@ class MainActivity : AppCompatActivity() {
     private fun navigateToInput(rawInput: String) {
         val text = rawInput.trim()
         if (text.isEmpty()) return
-        if (!BrowserDohProxy.isReady) {
+        if (!geckoRuntimeReady) {
             Toast.makeText(this, R.string.toast_dns_unavailable, Toast.LENGTH_LONG).show()
             return
         }
@@ -476,7 +426,7 @@ class MainActivity : AppCompatActivity() {
             val engine = getSearchEngine()
             "${engine.searchUrl}?${engine.queryParameter}=$encoded"
         }
-        webViews[activeTabId]?.loadUrl(FamilyDnsFilter.enforceSafeSearch(url))
+        sessions[activeTabId]?.loadUri(FamilyDnsFilter.enforceSafeSearch(url))
     }
 
     private fun loadBookmarks(): MutableList<BookmarkItem> {
@@ -537,7 +487,7 @@ class MainActivity : AppCompatActivity() {
             .setTitle(R.string.bookmarks_dialog_title)
             .setItems(labels) { _, which ->
                 val targetUrl = items[which].url
-                webViews[activeTabId]?.loadUrl(FamilyDnsFilter.enforceSafeSearch(targetUrl))
+                sessions[activeTabId]?.loadUri(FamilyDnsFilter.enforceSafeSearch(targetUrl))
             }
             .setNeutralButton(R.string.btn_clear_bookmarks) { _, _ ->
                 saveBookmarks(emptyList())
@@ -605,7 +555,7 @@ class MainActivity : AppCompatActivity() {
         AlertDialog.Builder(this)
             .setTitle(R.string.history_title)
             .setItems(labels) { _, which ->
-                webViews[activeTabId]?.loadUrl(FamilyDnsFilter.enforceSafeSearch(items[which].url))
+                sessions[activeTabId]?.loadUri(FamilyDnsFilter.enforceSafeSearch(items[which].url))
             }
             .setNeutralButton(R.string.history_clear) { _, _ ->
                 saveHistory(emptyList())
@@ -652,9 +602,9 @@ class MainActivity : AppCompatActivity() {
                 prefs.edit().putString("search_engine", selected.name).apply()
                 updateSearchEngineButton()
                 val tab = tabs.firstOrNull { it.id == activeTabId }
-                val wv = webViews[activeTabId]
-                if (tab != null && tab.isHome && wv != null) {
-                    loadHomeIntoWebView(wv, tab)
+                val session = sessions[activeTabId]
+                if (tab != null && tab.isHome && session != null) {
+                    loadHomeIntoSession(session, tab)
                 }
             }
             .setNegativeButton(android.R.string.cancel, null)
@@ -691,7 +641,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun updateStatusBar() {
-        tvDnsBadge.text = if (BrowserDohProxy.isReady) {
+        tvDnsBadge.text = if (geckoRuntimeReady) {
             getString(R.string.dns_status, providerDisplayName(getProvider()))
         } else {
             getString(R.string.dns_status_unavailable)
@@ -699,7 +649,7 @@ class MainActivity : AppCompatActivity() {
         tvBlockedCounter.text = getString(R.string.blocked_counter_fmt, blockedCountSession)
     }
 
-    private fun loadHomeIntoWebView(wv: WebView, tab: BrowserTab) {
+    private fun loadHomeIntoSession(session: GeckoSession, tab: BrowserTab) {
         tab.isHome = true
         tab.title = getString(R.string.home_title)
         tab.currentUrl = ""
@@ -790,39 +740,18 @@ class MainActivity : AppCompatActivity() {
             </body>
             </html>
         """.trimIndent()
-        wv.loadDataWithBaseURL(null, html, "text/html", "UTF-8", null)
-    }
-
-    private fun buildBlockedHtml(host: String, providerName: String): String {
-        val theme = darkPalette
-        val title = getString(R.string.blocked_title)
-        val desc = getString(R.string.blocked_desc, host, providerName)
-        return """
-            <!DOCTYPE html>
-            <html>
-            <head>
-              <meta name="viewport" content="width=device-width, initial-scale=1.0">
-              <style>
-                body {
-                  margin: 0; padding: 40px 20px; text-align: center;
-                  font-family: -apple-system, Roboto, sans-serif;
-                  background: ${theme.pageBg}; color: ${theme.textPrimary};
-                }
-                h2 { margin: 8px 0; color: ${theme.accent}; }
-                p { color: ${theme.textSecondary}; line-height: 1.5; max-width: 340px; margin: 12px auto; }
-              </style>
-            </head>
-            <body>
-              <h2>$title</h2>
-              <p>$desc</p>
-            </body>
-            </html>
-        """.trimIndent()
+        val encodedHtml = Base64.encodeToString(html.toByteArray(Charsets.UTF_8), Base64.NO_WRAP)
+        session.loadUri("data:text/html;charset=UTF-8;base64,$encodedHtml")
     }
 
     override fun onDestroy() {
-        webViews.values.forEach { it.destroy() }
-        webViews.clear()
+        geckoViews.values.forEach { view ->
+            (view.parent as? android.view.ViewGroup)?.removeView(view)
+        }
+        geckoViews.clear()
+        sessions.values.forEach { runCatching { it.close() } }
+        sessions.clear()
         super.onDestroy()
     }
+
 }

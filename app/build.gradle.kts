@@ -11,13 +11,33 @@ android {
         applicationId = "com.cainarifactory.kinderbrowser"
         minSdk = 24
         targetSdk = 35
-        versionCode = 2
-        versionName = "1.1"
+        versionCode = 3
+        versionName = "1.2"
+    }
+
+    splits {
+        abi {
+            isEnable = true
+            reset()
+            include("armeabi-v7a", "arm64-v8a", "x86_64")
+            isUniversalApk = false
+        }
     }
 
     buildTypes {
+        debug {
+            ndk {
+                abiFilters += setOf("x86_64")
+            }
+        }
         release {
             isMinifyEnabled = false
+            // This public GitHub APK follows the project's existing debug-key distribution model.
+            // A private release keystore is not available in this repository/workflow.
+            signingConfig = signingConfigs.getByName("debug")
+            ndk {
+                abiFilters += setOf("armeabi-v7a", "arm64-v8a", "x86_64")
+            }
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -39,6 +59,7 @@ dependencies {
     implementation("androidx.appcompat:appcompat:1.7.0")
     implementation("com.google.android.material:material:1.12.0")
     implementation("androidx.constraintlayout:constraintlayout:2.2.0")
-    implementation("androidx.webkit:webkit:1.12.1")
-    implementation("com.squareup.okhttp3:okhttp:4.12.0")
+    implementation("org.mozilla.geckoview:geckoview:162.0.20261204170453")
+
+    testImplementation("junit:junit:4.13.2")
 }

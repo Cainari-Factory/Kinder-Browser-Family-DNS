@@ -2,18 +2,17 @@
 
 [![GitHub stars](https://img.shields.io/github/stars/Cainari-Factory/Kinder-Browser-Family-DNS?style=social)](https://github.com/Cainari-Factory/Kinder-Browser-Family-DNS)
 
-Kinder Browser is an Android browser built with WebView and a dark interface. Its selected Family DNS-over-HTTPS resolver is used only for browser WebView requests. It also applies SafeSearch for supported search engines and restricts downloads.
+Kinder Browser is an Android browser built on Mozilla's GeckoView engine (the same browser engine family used by Firefox). It applies the selected Family DNS-over-HTTPS resolver inside this browser only, with a dark, child-friendly interface.
 
 ## Browsing and family DNS
 
-- **Browser-only Family DNS-over-HTTPS:** Choose Yandex Family, AdGuard Family, or OpenDNS FamilyShield. WebView requests use an app-local loopback proxy that resolves site hostnames through the selected provider; it does not enable Android VPN or change Wi-Fi/mobile DNS or other apps' settings. HTTPS remains encrypted end-to-end; the proxy does not decrypt page traffic.
+- **Browser-only Family DNS-over-HTTPS:** Choose Yandex Family, AdGuard Family, or OpenDNS FamilyShield. GeckoView is configured in trusted-recursive-resolver-only mode, so ordinary website hostnames are resolved through the selected provider by the browser engine. The app does not enable a VPN, modify Android's Wi-Fi/mobile DNS settings, or change DNS for other apps.
+- **DoH bootstrap:** The operating system may resolve the hostname of the selected DoH server to establish the encrypted connection to that resolver. This is a bootstrap exception; website hostname lookups remain inside GeckoView's selected DoH mode.
 - **SafeSearch:** The browser applies SafeSearch settings for supported search engines.
 - **Downloads:** Potentially dangerous downloads are blocked. Other downloads are restricted.
-- **Tabs and bookmarks:** Open multiple tabs and save bookmarks.
+- **Tabs, bookmarks, and history:** Use multiple tabs, save bookmarks, and view local browsing history.
 
 Filtering and SafeSearch depend on the selected provider and supported search engines. Adults should supervise children’s browsing. No filtering system blocks every unsuitable page.
-
-The browser requires AndroidX WebView proxy-override support. If that feature or the selected DoH resolver is unavailable, browser navigation fails closed instead of silently using the device's ordinary DNS.
 
 ## Home screen and navigation
 
@@ -24,11 +23,11 @@ The home screen provides shortcuts to:
 - [Cartoon Games](https://cartoongames.io/)
 - Browsing history
 
-The bottom navigation bar includes **Home**, **Back**, **Forward**, **Bookmarks**, **Tabs**, and **Browser DNS**. The browser uses a dark theme.
+The bottom navigation bar includes **Home**, **Back**, **Forward**, **Bookmarks**, **Tabs**, and **Browser DNS**. The browser uses a dark theme and supports the device's English/Russian locale.
 
-## History and language
+## GeckoView builds
 
-Browsing history is saved automatically in the app’s local storage. The interface supports Russian and English and selects between them using the device language.
+GeckoView bundles the Firefox browser engine and is substantially larger than Android WebView. Release APKs are split by ABI to avoid shipping unused native engine binaries to each device. Choose the APK matching the device CPU architecture: `arm64-v8a` (most current Android phones), `armeabi-v7a` (32-bit ARM devices), or `x86_64` (emulators and some ChromeOS devices). Each APK contains the full browser engine for that ABI.
 
 ## About and support
 
@@ -46,8 +45,8 @@ The **About/Support** button opens the app description, bug-report link, GitHub 
 
 ## Automated UI test
 
-GitHub Actions installs the APK on an Android 35 emulator and runs 500 randomized UI events with Android Monkey. The workflow stops if it detects an app crash or an ANR.
+GitHub Actions builds the ABI-specific release APKs, installs the `x86_64` release on an Android 35 emulator, and runs 500 randomized UI events with Android Monkey. The workflow stops if it detects an app crash or an ANR.
 
 ## Privacy and child safety
 
-History is stored in the app on the device. Website hostname queries from WebView go to the configured DNS-over-HTTPS provider; the resolver service hostname may use the device's normal resolver as a bootstrap. Browser page traffic is tunneled through the loopback proxy without TLS interception. Other apps and the device's DNS settings are not changed. Websites receive information as part of normal browsing. Adults should review the settings and supervise children’s browsing.
+Browsing history is stored locally in the app. Website hostname resolution is configured within the GeckoView runtime used by Kinder Browser; no VPN is used and Android's DNS settings and other apps are untouched. The DoH service hostname may use the device resolver for initial bootstrap. Websites receive information as part of normal browsing. Adults should review the settings and supervise children’s browsing.

@@ -32,8 +32,8 @@ jobs:
           curl -fsSL https://services.gradle.org/distributions/gradle-8.10.2-bin.zip -o /tmp/gradle.zip
           unzip -q /tmp/gradle.zip -d /tmp
 
-      - name: Build Debug APK
-        run: /tmp/gradle-8.10.2/bin/gradle --no-daemon assembleDebug
+      - name: Run JVM unit tests and build ABI-split release APKs
+        run: /tmp/gradle-8.10.2/bin/gradle --no-daemon testDebugUnitTest assembleRelease
 
       - name: Enable KVM for Android emulator
         run: |
@@ -41,7 +41,7 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
-      - name: Run Android Monkey stress test
+      - name: Run Android Monkey stress test on GeckoView x86_64 release
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
@@ -56,29 +56,34 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: KinderBrowser-monkey-test-log
+          name: KinderBrowser-GeckoView-monkey-test-log
           path: |
             monkey-test.log
             logcat.log
           if-no-files-found: ignore
 
-      - name: Upload APK artifact
+      - name: Upload release APKs as workflow artifact
         uses: actions/upload-artifact@v4
         with:
-          name: KinderBrowser-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: KinderBrowser-GeckoView-ABI-apks
+          path: app/build/outputs/apk/release/app-*-release.apk
 
-      - name: Publish APK to Releases
+      - name: Publish GeckoView APKs to Release v1.2
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.1
-          name: "Kinder Browser — Browser-only Family DNS v1.1 (build #${{ github.run_number }})"
+          tag_name: v1.2
+          name: "Kinder Browser — GeckoView Family DNS v1.2 (build #${{ github.run_number }})"
           body: |
-            Automated build #${{ github.run_number }} by **Cainari Factory** (Constantin Istratii).
-            - Browser-only Family DNS-over-HTTPS using Yandex Family, AdGuard Family, or OpenDNS FamilyShield
-            - SafeSearch & download restrictions
-            - Home, bookmarks, local browsing history & multi-tab navigation
-            - About/support information and GitHub bug-report link
-          files: app/build/outputs/apk/debug/app-debug.apk
+            Automated GeckoView build #${{ github.run_number }} by **Cainari Factory** (Constantin Istratii).
+
+            **Choose one APK matching the Android device CPU:**
+            - `arm64-v8a` — most current Android phones and tablets
+            - `armeabi-v7a` — 32-bit ARM devices
+            - `x86_64` — Android emulators and some ChromeOS devices
+
+            This release replaces Android WebView with Mozilla GeckoView and applies the selected Yandex Family, AdGuard Family, or OpenDNS FamilyShield DoH resolver inside Kinder Browser only. It does not install a VPN or change Android's DNS settings or other apps. The resolver hostname may use system DNS for bootstrap. v1.0 and v1.1 releases are not modified.
+
+            Includes SafeSearch, download restrictions, Home, bookmarks, browsing history, and multi-tab navigation.
+          files: app/build/outputs/apk/release/app-*-release.apk
           overwrite_files: true
           make_latest: true

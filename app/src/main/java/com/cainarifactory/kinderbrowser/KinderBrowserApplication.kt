@@ -3,10 +3,18 @@ package com.cainarifactory.kinderbrowser
 import android.app.Application
 import android.content.Intent
 import android.os.Process
+import org.mozilla.geckoview.GeckoRuntime
+import org.mozilla.geckoview.GeckoRuntimeSettings
 import java.io.PrintWriter
 import java.io.StringWriter
 
 class KinderBrowserApplication : Application() {
+    @Volatile
+    private var geckoRuntime: GeckoRuntime? = null
+
+    @Volatile
+    private var runtimeProviderId: String? = null
+
     override fun onCreate() {
         super.onCreate()
         val previousHandler = Thread.getDefaultUncaughtExceptionHandler()
@@ -25,5 +33,32 @@ class KinderBrowserApplication : Application() {
             Process.killProcess(Process.myPid())
             System.exit(1)
         }
+    }
+
+    @Synchronized
+    fun getOrCreateGeckoRuntime(provider: DnsProvider): GeckoRuntime {
+        val existing = geckoRuntime
+        if (existing != null && runtimeProviderId == provider.id) return existing
+
+        existing?.shutdown()
+        geckoRuntime = null
+        runtimeProviderId = null
+
+        val settings = GeckoRuntimeSettings.Builder()
+            .setTrustedRecursiveResolverMode(GeckoRuntimeSettings.TRR_MODE_ONLY)
+            .setTrustedRecursiveResolverUri(provider.dohUrl)
+            .build()
+        val created = GeckoRuntime.create(applicationContext, settings)
+        geckoRuntime = created
+        runtimeProviderId = provider.id
+        return created
+    }
+
+    @Synchronized
+    fun restartGeckoRuntime(provider: DnsProvider): GeckoRuntime {
+        geckoRuntime?.shutdown()
+        geckoRuntime = null
+        runtimeProviderId = null
+        return getOrCreateGeckoRuntime(provider)
     }
 }

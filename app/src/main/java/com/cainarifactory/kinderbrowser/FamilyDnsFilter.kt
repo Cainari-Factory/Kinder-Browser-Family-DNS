@@ -2,7 +2,7 @@ package com.cainarifactory.kinderbrowser
 
 import android.net.Uri
 
-/** Family resolvers used for browser-only DNS-over-HTTPS. */
+/** Family DoH endpoints configured in GeckoView for this browser process only. */
 enum class DnsProvider(val id: String, val displayName: String, val dohUrl: String) {
     YANDEX_FAMILY(
         "yandex_family",
@@ -21,29 +21,7 @@ enum class DnsProvider(val id: String, val displayName: String, val dohUrl: Stri
     )
 }
 
-enum class AgeProfile(val id: String) {
-    CHILD("child"),
-    TEEN("teen")
-}
-
 object FamilyDnsFilter {
-    private val childExtraBlockedKeywords = listOf(
-        "porn", "xxx", "sex", "adult", "casino", "betting", "gambling",
-        "dating", "onlyfans", "chaturbate", "xvideos", "pornhub", "1xbet"
-    )
-
-    fun clearCache() = DohDnsResolver.clearCache()
-
-    /** Returns true only when the selected DoH resolver returns usable public DNS addresses. */
-    fun isHostAllowed(host: String?, provider: DnsProvider, profile: AgeProfile): Boolean {
-        if (host.isNullOrBlank()) return true
-        val normalized = host.lowercase().trim().trimEnd('.')
-        if (profile == AgeProfile.CHILD && childExtraBlockedKeywords.any { normalized.contains(it) }) {
-            return false
-        }
-        return !DohDnsResolver.resolve(normalized, provider).blocked
-    }
-
     fun enforceSafeSearch(url: String): String {
         return try {
             val uri = Uri.parse(url)
@@ -85,7 +63,7 @@ object FamilyDnsFilter {
 
     fun isDangerousDownload(url: String?): Boolean {
         if (url.isNullOrBlank()) return false
-        val lower = url.lowercase().substringBefore("?")
+        val lower = url.lowercase().substringBefore("?").substringBefore("#")
         return lower.endsWith(".apk") || lower.endsWith(".xapk") ||
             lower.endsWith(".exe") || lower.endsWith(".msi") ||
             lower.endsWith(".bat") || lower.endsWith(".sh")
