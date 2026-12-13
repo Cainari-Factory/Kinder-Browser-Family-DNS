@@ -3,7 +3,6 @@ package com.cainarifactory.kinderbrowser
 import android.app.Application
 import android.content.Context
 import android.content.Intent
-import android.os.Build
 import android.os.Process
 import org.mozilla.geckoview.ContentBlocking
 import org.mozilla.geckoview.GeckoRuntime
@@ -68,14 +67,10 @@ class KinderBrowserApplication : Application() {
             .cookiePurging(true)
             .build()
 
-        val settingsBuilder = GeckoRuntimeSettings.Builder()
+        val settings = GeckoRuntimeSettings.Builder()
             .contentBlocking(contentBlocking)
+            .build()
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            settingsBuilder.appZygoteProcessEnabled(true)
-        }
-
-        val settings = settingsBuilder.build()
         if (provider == DnsProvider.NONE) {
             settings.setTrustedRecursiveResolverMode(GeckoRuntimeSettings.TRR_MODE_OFF)
         } else {
