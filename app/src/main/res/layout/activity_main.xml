@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/rootLayout"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
@@ -48,14 +49,24 @@
         android:layout_height="54dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingHorizontal="10dp"
+        android:paddingHorizontal="8dp"
         android:background="#131A2B">
+
+        <ImageButton
+            android:id="@+id/btnHome"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/cd_home"
+            android:src="@drawable/ic_home"
+            android:tint="#E2E8F0" />
 
         <EditText
             android:id="@+id/urlInput"
             android:layout_width="0dp"
             android:layout_height="40dp"
             android:layout_weight="1"
+            android:layout_marginHorizontal="4dp"
             android:background="@drawable/bg_url_input"
             android:hint="@string/url_hint"
             android:imeOptions="actionGo"
@@ -117,15 +128,6 @@
             android:src="@drawable/ic_arrow_back"
             android:tint="#E2E8F0" />
 
-        <ImageButton
-            android:id="@+id/btnHome"
-            android:layout_width="44dp"
-            android:layout_height="match_parent"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="@string/cd_home"
-            android:src="@drawable/ic_home"
-            android:tint="#E2E8F0" />
-
         <Space
             android:layout_width="0dp"
             android:layout_height="match_parent"
@@ -140,6 +142,11 @@
             android:src="@android:drawable/btn_star_big_off"
             android:tint="#FBBF24" />
 
+        <Space
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1" />
+
         <ImageButton
             android:id="@+id/btnTabs"
             android:layout_width="44dp"
@@ -148,6 +155,11 @@
             android:contentDescription="@string/cd_tabs"
             android:src="@drawable/ic_tabs"
             android:tint="#38BDF8" />
+
+        <Space
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1" />
 
         <ImageButton
             android:id="@+id/btnSettings"
