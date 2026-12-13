@@ -56,6 +56,7 @@
     <string name="dns_yandex_family">Yandex Family DNS</string>
     <string name="dns_adguard_family">AdGuard Family DNS</string>
     <string name="dns_opendns_family">OpenDNS FamilyShield</string>
+    <string name="dns_none">No DNS protection (System)</string>
     <string name="dns_provider_choice">%1$s (Family)</string>
     <string name="dns_select_title">Choose family DNS</string>
     <string name="dns_status">🛡️ Browser DNS — %1$s</string>
