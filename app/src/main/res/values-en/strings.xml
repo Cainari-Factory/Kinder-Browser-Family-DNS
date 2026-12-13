@@ -7,6 +7,7 @@
     <string name="cd_parental">Family DNS</string>
     <string name="cd_forward">Forward</string>
     <string name="cd_go">Go</string>
+    <string name="cd_refresh">Refresh</string>
     <string name="cd_back">Back</string>
 
     <string name="url_hint">Website address or search</string>
