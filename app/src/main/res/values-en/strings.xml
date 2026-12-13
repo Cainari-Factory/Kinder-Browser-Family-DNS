@@ -69,6 +69,19 @@
     <string name="history_clear">Clear history</string>
     <string name="history_cleared">History cleared</string>
 
+    <string name="settings_cookies">Cookies Control</string>
+    <string name="cookies_title">Cookies Mode</string>
+    <string name="cookies_accept_all">Accept all Cookies</string>
+    <string name="cookies_isolate">First-party + isolate (Recommended)</string>
+    <string name="cookies_first_party">First-party only</string>
+    <string name="cookies_none">Block all Cookies</string>
+    <string name="cookies_clear">Clear</string>
+    <string name="toast_cookies_updated">Cookie settings updated</string>
+    <string name="toast_cookies_cleared">Cookies and cache cleared</string>
+
+    <string name="settings_game_mode">Game Mode (Fullscreen)</string>
+    <string name="settings_game_mode_sub">Hide toolbars while playing (Back to exit)</string>
+
     <string name="about_support_title">About / Support</string>
     <string name="about_copyright">© 2026 Cainari Factory (Constantin Istratii).\nAll rights reserved.</string>
     <string name="about_support_message">Kinder Browser is a family browser built on Mozilla GeckoView (Firefox). The selected Family DNS-over-HTTPS resolver is configured only in this browser; the app does not change Wi-Fi/mobile DNS, affect other apps, or use a VPN. The operating system may resolve the DoH server hostname to bootstrap its encrypted connection; GeckoView sends visited-site hostname lookups through the selected DoH provider. Browsing history is stored locally.\n\nSupport development:\nIBAN: MD37VI022520100012543MDL\nBeneficiary: CONSTANTIN ISTRATII\nBank: BC &quot;VictoriaBank&quot; S.A.\nSWIFT: VICBMD2X</string>
