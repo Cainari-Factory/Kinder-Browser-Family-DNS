@@ -55,10 +55,15 @@ class KinderBrowserApplication : Application() {
     }
 
     @Synchronized
-    fun restartGeckoRuntime(provider: DnsProvider): GeckoRuntime {
-        geckoRuntime?.shutdown()
-        geckoRuntime = null
-        runtimeProviderId = null
+    fun updateDnsProvider(provider: DnsProvider): GeckoRuntime {
+        val existing = geckoRuntime
+        if (existing != null) {
+            existing.settings
+                .setTrustedRecursiveResolverMode(GeckoRuntimeSettings.TRR_MODE_ONLY)
+                .setTrustedRecursiveResolverUri(provider.dohUrl)
+            runtimeProviderId = provider.id
+            return existing
+        }
         return getOrCreateGeckoRuntime(provider)
     }
 }

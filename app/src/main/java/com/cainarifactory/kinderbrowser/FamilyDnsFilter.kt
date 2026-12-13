@@ -17,7 +17,7 @@ enum class DnsProvider(val id: String, val displayName: String, val dohUrl: Stri
     OPENDNS_FAMILY(
         "opendns_family",
         "OpenDNS FamilyShield",
-        "https://familyshield.opendns.com/dns-query"
+        "https://doh.familyshield.opendns.com/dns-query"
     )
 }
 

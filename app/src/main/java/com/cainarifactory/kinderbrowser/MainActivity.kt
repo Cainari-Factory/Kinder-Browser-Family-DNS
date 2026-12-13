@@ -342,6 +342,17 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+        findViewById<ImageButton>(R.id.btnRefresh).setOnClickListener {
+            val tab = tabs.firstOrNull { it.id == activeTabId }
+            val session = sessions[activeTabId]
+            if (tab != null && session != null) {
+                if (tab.isHome) {
+                    loadHomeIntoSession(session, tab)
+                } else {
+                    session.reload()
+                }
+            }
+        }
         findViewById<ImageButton>(R.id.btnGo).setOnClickListener {
             navigateToInput(urlInput.text.toString())
         }
@@ -389,17 +400,15 @@ class MainActivity : AppCompatActivity() {
                 if (selectedProvider == getProvider()) return@setPositiveButton
                 prefs.edit().putString("dns_provider", selectedProvider.id).apply()
 
-                sessions.values.forEach { runCatching { it.close() } }
-                sessions.clear()
-                geckoViews.clear()
-                webViewContainer.removeAllViews()
-                geckoRuntimeReady = false
-
                 try {
-                    (application as KinderBrowserApplication).restartGeckoRuntime(selectedProvider)
+                    (application as KinderBrowserApplication).updateDnsProvider(selectedProvider)
                     geckoRuntimeReady = true
-                    switchToTab(activeTabId)
+                    updateStatusBar()
                     Toast.makeText(this, R.string.toast_dns_updated, Toast.LENGTH_SHORT).show()
+                    val activeTab = tabs.firstOrNull { it.id == activeTabId }
+                    if (activeTab != null && !activeTab.isHome) {
+                        sessions[activeTabId]?.reload()
+                    }
                 } catch (_: Exception) {
                     updateStatusBar()
                     Toast.makeText(this, R.string.toast_dns_unavailable, Toast.LENGTH_LONG).show()
