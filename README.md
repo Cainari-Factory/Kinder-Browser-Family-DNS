@@ -49,3 +49,6 @@ GitHub Actions runs JVM unit tests, builds the ABI-split release APKs and releas
 ## Privacy and child safety
 
 Browsing history, bookmarks, and site cookies/sessions are stored locally in the app. Website hostname resolution is configured within the GeckoView runtime used by Kinder Browser; no VPN is used and Android's DNS settings and other apps are untouched. When DoH is enabled, the DoH service hostname may use the device resolver for initial bootstrap. Websites receive information as part of normal browsing. Adults should review the settings and supervise children’s browsing.
+## License
+
+Copyright (c) 2026 Constantin Istratii (Cainari Factory). All rights reserved. See [LICENSE](LICENSE) and [NOTICE](NOTICE) for details.
