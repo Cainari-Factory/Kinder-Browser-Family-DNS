@@ -1166,9 +1166,10 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun openExternalLink(url: String) {
-        try {
-            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
-        } catch (_: Exception) {
+        val activeSession = sessions[activeTabId]
+        if (activeSession != null) {
+            activeSession.loadUri(url)
+        } else {
             Toast.makeText(this, R.string.about_link_unavailable, Toast.LENGTH_SHORT).show()
         }
     }
