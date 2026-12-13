@@ -73,4 +73,10 @@
     <string name="about_report_bug">Сообщить об ошибке</string>
     <string name="about_star_github">GitHub / поставить звезду</string>
     <string name="about_link_unavailable">Не удалось открыть ссылку</string>
+    <string name="cd_settings">Настройки</string>
+    <string name="settings_title">Настройки</string>
+    <string name="settings_bookmarks_count">Сохранено: %1$d</string>
+    <string name="settings_search_engine">Выбор поисковика</string>
+    <string name="settings_history_sub">Открыть посещённые сайты</string>
+    <string name="tabs_count_fmt">Вкладок: %1$d</string>
 </resources>
