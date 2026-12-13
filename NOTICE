@@ -1,0 +1,8 @@
+Kinder Browser — Family Web Browser for Android
+Copyright (c) 2026 Constantin Istratii (Cainari Factory). All rights reserved.
+
+Third-party components included in this application:
+- Mozilla GeckoView (https://mozilla.github.io/geckoview/)
+  Licensed under the Mozilla Public License 2.0 (MPL-2.0).
+- AndroidX Libraries (https://developer.android.com/jetpack/androidx)
+  Licensed under the Apache License, Version 2.0.
