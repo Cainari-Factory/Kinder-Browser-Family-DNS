@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Kinder Browser</string>
+
+    <string name="cd_home">ホーム</string>
+    <string name="cd_tabs">タブ</string>
+    <string name="cd_parental">ファミリー DNS</string>
+    <string name="cd_forward">進む</string>
+    <string name="cd_go">移動</string>
+    <string name="cd_refresh">再読み込み</string>
+    <string name="cd_back">戻る</string>
+
+    <string name="url_hint">Web アドレスまたは検索</string>
+    <string name="btn_bookmark_add">ブックマークに追加</string>
+    <string name="btn_bookmarks">ブックマーク</string>
+    <string name="btn_new_tab">新しいタブ</string>
+    <string name="btn_close_tab">タブを閉じる</string>
+    <string name="btn_save">保存</string>
+    <string name="btn_apply">適用</string>
+    <string name="btn_copy_log">ログをコピー</string>
+    <string name="btn_close_app">アプリを閉じる</string>
+
+    <string name="search_engine_title">検索エンジンを選択</string>
+    <string name="search_engine_button_desc">検索エンジン: %1$s。タップして変更。</string>
+    <string name="engine_google">Google</string>
+    <string name="engine_yandex">Yandex</string>
+    <string name="engine_yandex_short">Y</string>
+    <string name="engine_startpage">Startpage</string>
+    <string name="home_search_hint">何を探しますか？</string>
+    <string name="home_search_button">検索</string>
+
+    <string name="tabs_dialog_title">タブ: %1$d</string>
+    <string name="blocked_counter_fmt">ブロック: %1$d</string>
+    <string name="blocked_title">ページがブロックされました</string>
+    <string name="blocked_desc">ドメイン %1$s は %2$s によってブロックされました。</string>
+    <string name="error_screen_title">エラー</string>
+
+    <string name="toast_download_blocked">危険な可能性のあるファイルのダウンロードをブロックしました</string>
+    <string name="toast_downloads_restricted">ファイルのダウンロードは制限されています</string>
+
+    <string name="site_wikipedia">Wikipedia</string>
+    <string name="site_youtube">YouTube</string>
+    <string name="site_cartoon_games">Cartoon Games</string>
+    <string name="site_history">履歴</string>
+    <string name="home_title">Kinder Browser</string>
+    <string name="home_subtitle">子どもと家族のための安全なブラウザ</string>
+
+    <string name="bookmarks_dialog_title">ブックマーク</string>
+    <string name="btn_clear_bookmarks">ブックマークを削除</string>
+    <string name="toast_bookmark_no_page">ブックマークを追加する前にページを開いてください</string>
+    <string name="toast_bookmark_saved">ブックマークに保存しました</string>
+    <string name="toast_bookmarks_cleared">ブックマークを削除しました</string>
+    <string name="toast_bookmarks_empty">ブックマークはありません</string>
+    <string name="toast_log_copied">ログをコピーしました</string>
+
+    <string name="dns_yandex_family">Yandex Family DNS</string>
+    <string name="dns_adguard_family">AdGuard Family DNS</string>
+    <string name="dns_opendns_family">OpenDNS FamilyShield</string>
+    <string name="dns_none">DNS 保護なし（システム）</string>
+    <string name="dns_provider_choice">%1$s（ファミリー）</string>
+    <string name="dns_select_title">ファミリー DNS を選択</string>
+    <string name="dns_status">🛡️ ブラウザ DNS — %1$s</string>
+    <string name="dns_status_unavailable">ブラウザ DNS を利用できません</string>
+    <string name="toast_dns_updated">ファミリー DNS を更新しました</string>
+    <string name="toast_dns_unavailable">GeckoView の起動またはファミリー DNS の適用に失敗しました。接続を確認してください。</string>
+
+    <string name="history_title">閲覧履歴</string>
+    <string name="history_empty">履歴はありません</string>
+    <string name="history_clear">履歴を削除</string>
+    <string name="history_cleared">履歴を削除しました</string>
+
+    <string name="settings_cookies">Cookie 管理</string>
+    <string name="cookies_title">Cookie モード</string>
+    <string name="cookies_accept_all">すべての Cookie を許可</string>
+    <string name="cookies_isolate">現在のサイト + 分離（推奨）</string>
+    <string name="cookies_first_party">現在のサイトのみ</string>
+    <string name="cookies_none">すべての Cookie をブロック</string>
+    <string name="cookies_clear">削除</string>
+    <string name="toast_cookies_updated">Cookie 設定を更新しました</string>
+    <string name="toast_cookies_cleared">Cookie とキャッシュを削除しました</string>
+
+    <string name="settings_game_mode">ゲームモード（全画面）</string>
+    <string name="settings_game_mode_sub">プレイ中にバーを非表示（戻るで終了）</string>
+
+    <string name="about_support_title">アプリについて / サポート</string>
+    <string name="about_copyright">© 2026 Cainari Factory (Constantin Istratii).\nAll rights reserved.</string>
+    <string name="about_support_message">Kinder Browser は Mozilla GeckoView（Firefox）エンジンを採用したファミリー向けブラウザです。選択したファミリー DNS-over-HTTPS はこのブラウザ内でのみ動作し、Wi‑Fi・モバイル通信の DNS や他のアプリを変更せず、VPN も使用しません。暗号化接続の開始時に OS が DoH サーバー名を解決する場合があります。閲覧履歴は端末内に保存されます。\n\n開発を支援：\nIBAN: MD37VI022520100012543MDL\n受取人: CONSTANTIN ISTRATII\n銀行: BC &quot;VictoriaBank&quot; S.A.\nSWIFT: VICBMD2X</string>
+    <string name="about_license">ライセンスと権利 (All Rights Reserved)</string>
+    <string name="about_privacy">プライバシーポリシー</string>
+    <string name="about_report_bug">バグを報告</string>
+    <string name="about_star_github">GitHub / スターを付ける</string>
+    <string name="about_link_unavailable">リンクを開けませんでした</string>
+    <string name="cd_settings">設定</string>
+    <string name="settings_title">設定</string>
+    <string name="settings_bookmarks_count">保存済み: %1$d</string>
+    <string name="settings_search_engine">検索エンジン</string>
+    <string name="settings_history_sub">閲覧したサイトを表示</string>
+    <string name="tabs_count_fmt">タブ: %1$d</string>
+</resources>
