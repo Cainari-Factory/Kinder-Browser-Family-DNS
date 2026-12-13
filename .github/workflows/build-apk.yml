@@ -32,7 +32,20 @@ jobs:
           curl -fsSL https://services.gradle.org/distributions/gradle-8.10.2-bin.zip -o /tmp/gradle.zip
           unzip -q /tmp/gradle.zip -d /tmp
 
+      - name: Decode release keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 --decode > app/release.jks
+          fi
+
       - name: Run JVM unit tests and build ABI-split release APKs and AAB
+        env:
+          KEYSTORE_PATH: ${{ secrets.KEYSTORE_BASE64 != '' && 'app/release.jks' || '' }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: /tmp/gradle-8.10.2/bin/gradle --no-daemon testDebugUnitTest assembleRelease bundleRelease
 
       - name: Enable KVM for Android emulator
@@ -86,9 +99,8 @@ jobs:
             **Choose one APK matching the Android device CPU:**
             - `arm64-v8a` — most current Android phones and tablets
             - `armeabi-v7a` — 32-bit ARM devices
-            - `x86_64` — Android emulators and some ChromeOS devices
 
-            Also includes `app-release.aab` (Android App Bundle).
+            Also includes `app-release.aab` (Android App Bundle, signed for Google Play).
 
             This release replaces Android WebView with Mozilla GeckoView and applies the selected Yandex Family, AdGuard Family, or OpenDNS FamilyShield DoH resolver inside Kinder Browser only. It does not install a VPN or change Android's DNS settings or other apps. The resolver hostname may use system DNS for bootstrap. v1.0 and v1.1 releases are not modified.
 
