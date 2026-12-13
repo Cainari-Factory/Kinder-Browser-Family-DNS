@@ -248,7 +248,7 @@ class MainActivity : AppCompatActivity() {
 
                 if (scheme == "http" || scheme == "https") {
                     val safeUrl = FamilyDnsFilter.enforceSafeSearch(request.uri)
-                    if (safeUrl != request.uri) {
+                    if (request.target == GeckoSession.NavigationDelegate.LoadRequest.TARGET_WINDOW_NEW || safeUrl != request.uri) {
                         session.loadUri(safeUrl)
                         return GeckoResult.deny()
                     }
@@ -313,6 +313,9 @@ class MainActivity : AppCompatActivity() {
 
     private fun switchToTab(tabId: Int, loadHomeIfNew: Boolean = false) {
         val tab = tabs.firstOrNull { it.id == tabId } ?: return
+        if (isFullScreen) {
+            setFullScreenMode(false)
+        }
         activeTabId = tabId
         webViewContainer.removeAllViews()
 
@@ -337,6 +340,9 @@ class MainActivity : AppCompatActivity() {
                 } else {
                     session.loadUri(FamilyDnsFilter.enforceSafeSearch(tab.currentUrl))
                 }
+            }
+            sessions.forEach { (id, s) ->
+                s.setActive(id == tabId)
             }
             geckoRuntimeReady = true
         } catch (_: Exception) {
@@ -1318,6 +1324,16 @@ class MainActivity : AppCompatActivity() {
         """.trimIndent()
         val encodedHtml = Base64.encodeToString(html.toByteArray(Charsets.UTF_8), Base64.NO_WRAP)
         session.loadUri("data:text/html;charset=UTF-8;base64,$encodedHtml")
+    }
+
+    override fun onStart() {
+        super.onStart()
+        sessions[activeTabId]?.setActive(true)
+    }
+
+    override fun onStop() {
+        sessions[activeTabId]?.setActive(false)
+        super.onStop()
     }
 
     override fun onDestroy() {
