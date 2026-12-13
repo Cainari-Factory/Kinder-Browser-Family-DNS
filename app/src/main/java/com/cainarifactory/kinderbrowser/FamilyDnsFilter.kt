@@ -18,6 +18,11 @@ enum class DnsProvider(val id: String, val displayName: String, val dohUrl: Stri
         "opendns_family",
         "OpenDNS FamilyShield",
         "https://doh.familyshield.opendns.com/dns-query"
+    ),
+    NONE(
+        "none",
+        "Без DNS-защиты (Системный)",
+        ""
     )
 }
 
