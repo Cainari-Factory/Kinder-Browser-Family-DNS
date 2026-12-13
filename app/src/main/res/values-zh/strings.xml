@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Kinder Browser</string>
+
+    <string name="cd_home">主页</string>
+    <string name="cd_tabs">标签页</string>
+    <string name="cd_parental">家庭 DNS</string>
+    <string name="cd_forward">前进</string>
+    <string name="cd_go">前往</string>
+    <string name="cd_refresh">刷新</string>
+    <string name="cd_back">返回</string>
+
+    <string name="url_hint">输入网址或搜索内容</string>
+    <string name="btn_bookmark_add">添加书签</string>
+    <string name="btn_bookmarks">书签</string>
+    <string name="btn_new_tab">新建标签页</string>
+    <string name="btn_close_tab">关闭标签页</string>
+    <string name="btn_save">保存</string>
+    <string name="btn_apply">应用</string>
+    <string name="btn_copy_log">复制日志</string>
+    <string name="btn_close_app">关闭应用</string>
+
+    <string name="search_engine_title">选择搜索引擎</string>
+    <string name="search_engine_button_desc">搜索引擎：%1$s。点击更改。</string>
+    <string name="engine_google">Google</string>
+    <string name="engine_yandex">Yandex</string>
+    <string name="engine_yandex_short">Y</string>
+    <string name="engine_startpage">Startpage</string>
+    <string name="home_search_hint">你想搜索什么？</string>
+    <string name="home_search_button">搜索</string>
+
+    <string name="tabs_dialog_title">标签页：%1$d</string>
+    <string name="blocked_counter_fmt">已拦截：%1$d</string>
+    <string name="blocked_title">页面已拦截</string>
+    <string name="blocked_desc">域名 %1$s 已被 %2$s 拦截。</string>
+    <string name="error_screen_title">错误</string>
+
+    <string name="toast_download_blocked">已拦截潜在危险文件的下载</string>
+    <string name="toast_downloads_restricted">文件下载受限</string>
+
+    <string name="site_wikipedia">维基百科</string>
+    <string name="site_youtube">YouTube</string>
+    <string name="site_cartoon_games">Cartoon Games</string>
+    <string name="site_history">历史记录</string>
+    <string name="home_title">Kinder Browser</string>
+    <string name="home_subtitle">适合儿童和全家的安全浏览器</string>
+
+    <string name="bookmarks_dialog_title">书签</string>
+    <string name="btn_clear_bookmarks">清除书签</string>
+    <string name="toast_bookmark_no_page">请先打开一个页面再添加书签</string>
+    <string name="toast_bookmark_saved">页面已保存到书签</string>
+    <string name="toast_bookmarks_cleared">书签已清除</string>
+    <string name="toast_bookmarks_empty">暂无书签</string>
+    <string name="toast_log_copied">日志已复制</string>
+
+    <string name="dns_yandex_family">Yandex 家庭 DNS</string>
+    <string name="dns_adguard_family">AdGuard 家庭 DNS</string>
+    <string name="dns_opendns_family">OpenDNS FamilyShield</string>
+    <string name="dns_none">无 DNS 保护（系统默认）</string>
+    <string name="dns_provider_choice">%1$s（家庭版）</string>
+    <string name="dns_select_title">选择家庭 DNS</string>
+    <string name="dns_status">🛡️ 浏览器 DNS — %1$s</string>
+    <string name="dns_status_unavailable">浏览器 DNS 不可用</string>
+    <string name="toast_dns_updated">家庭 DNS 已更新</string>
+    <string name="toast_dns_unavailable">无法启动 GeckoView 或应用家庭 DNS。请检查网络连接和设置。</string>
+
+    <string name="history_title">浏览历史</string>
+    <string name="history_empty">历史记录为空</string>
+    <string name="history_clear">清除历史</string>
+    <string name="history_cleared">历史记录已清除</string>
+
+    <string name="settings_cookies">Cookie 管理</string>
+    <string name="cookies_title">Cookie 模式</string>
+    <string name="cookies_accept_all">允许所有 Cookies</string>
+    <string name="cookies_isolate">当前网站 + 隔离（推荐）</string>
+    <string name="cookies_first_party">仅允许当前网站</string>
+    <string name="cookies_none">禁止所有 Cookies</string>
+    <string name="cookies_clear">清除</string>
+    <string name="toast_cookies_updated">Cookie 设置已更新</string>
+    <string name="toast_cookies_cleared">Cookies 和缓存已清除</string>
+
+    <string name="settings_game_mode">游戏模式（全屏）</string>
+    <string name="settings_game_mode_sub">游戏时隐藏工具栏（按返回键退出）</string>
+
+    <string name="about_support_title">关于 / 支持</string>
+    <string name="about_copyright">© 2026 Cainari Factory (Constantin Istratii).\n保留所有权利。</string>
+    <string name="about_support_message">Kinder Browser 是一款基于 Mozilla GeckoView（Firefox）内核的家庭浏览器。所选家庭 DNS-over-HTTPS 仅在本浏览器内生效：本应用不会更改 Wi‑Fi/移动网络 DNS，不影响其他应用，也不使用 VPN。系统可能会解析 DoH 服务器域名以建立加密连接；GeckoView 会通过所选 DoH 提供商解析访问的网站。浏览历史仅保存在本地。\n\n支持开发：\nIBAN: MD37VI022520100012543MDL\n收款人: CONSTANTIN ISTRATII\n银行: BC &quot;VictoriaBank&quot; S.A.\nSWIFT: VICBMD2X</string>
+    <string name="about_license">许可与版权 (All Rights Reserved)</string>
+    <string name="about_privacy">隐私政策</string>
+    <string name="about_report_bug">报告问题</string>
+    <string name="about_star_github">GitHub / 点赞</string>
+    <string name="about_link_unavailable">无法打开链接</string>
+    <string name="cd_settings">设置</string>
+    <string name="settings_title">设置</string>
+    <string name="settings_bookmarks_count">已保存：%1$d</string>
+    <string name="settings_search_engine">搜索引擎</string>
+    <string name="settings_history_sub">查看访问过的网站</string>
+    <string name="tabs_count_fmt">标签页：%1$d</string>
+</resources>
