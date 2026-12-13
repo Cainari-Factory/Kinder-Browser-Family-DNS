@@ -44,11 +44,11 @@ jobs:
       - name: Run Android Monkey stress test on GeckoView x86_64 release
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 35
+          api-level: 33
           target: default
           arch: x86_64
           profile: pixel_2
-          emulator-options: -no-window -gpu off -noaudio -no-boot-anim -no-snapshot -no-snapshot-save -camera-back none
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot-save -camera-back none
           disable-animations: true
           script: bash .github/scripts/run-monkey-test.sh
 
