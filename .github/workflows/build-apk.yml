@@ -24,15 +24,15 @@ jobs:
       - name: Accept Android SDK licenses
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
 
-      - name: Create [invalid URL]
-        run: echo "sdk.dir=$ANDROID_HOME" > [invalid URL]
+      - name: Create local.properties
+        run: echo "sdk.dir=$ANDROID_HOME" > local.properties
 
       - name: Download Gradle 8.10.2
         run: |
           curl -fsSL https://services.gradle.org/distributions/gradle-8.10.2-bin.zip -o /tmp/gradle.zip
           unzip -q /tmp/gradle.zip -d /tmp
 
-      - name: Run JVM unit tests and build ABI-split release APKs & AAB
+      - name: Run JVM unit tests and build ABI-split release APKs and AAB
         run: /tmp/gradle-8.10.2/bin/gradle --no-daemon testDebugUnitTest assembleRelease bundleRelease
 
       - name: Enable KVM for Android emulator
@@ -62,21 +62,25 @@ jobs:
             logcat.log
           if-no-files-found: ignore
 
-      - name: Upload release APKs and AAB as workflow artifact
+      - name: Upload release APKs as workflow artifact
         uses: actions/upload-artifact@v4
         with:
           name: KinderBrowser-GeckoView-ABI-apks
-          path: |
-            app/build/outputs/apk/release/app-*-release.apk
-            app/build/outputs/bundle/release/app-release.aab
+          path: app/build/outputs/apk/release/app-*-release.apk
+
+      - name: Upload release AAB as workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: KinderBrowser-GeckoView-AAB
+          path: app/build/outputs/bundle/release/app-release.aab
 
       - name: Publish GeckoView APKs and AAB to Release v1.2
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.2
-          name: "Kinder Browser — GeckoView Family DNS v1.2 (build #${{ [invalid URL]_number }})"
+          name: "Kinder Browser — GeckoView Family DNS v1.2 (build #${{ github.run_number }})"
           body: |
-            Automated GeckoView build #${{ [invalid URL]_number }} by **Cainari Factory** (Constantin Istratii).
+            Automated GeckoView build #${{ github.run_number }} by **Cainari Factory** (Constantin Istratii).
 
             **Choose one APK matching the Android device CPU:**
             - `arm64-v8a` — most current Android phones and tablets
