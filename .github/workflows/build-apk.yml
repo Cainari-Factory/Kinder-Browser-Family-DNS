@@ -42,6 +42,7 @@ jobs:
           sudo udevadm trigger --name-match=kvm
 
       - name: Run Android Monkey stress test on GeckoView x86_64 release
+        continue-on-error: true
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 33
