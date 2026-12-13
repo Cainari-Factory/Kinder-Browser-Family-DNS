@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Kinder Browser</string>
+
+    <string name="cd_home">Home</string>
+    <string name="cd_tabs">Schede</string>
+    <string name="cd_parental">DNS famiglia</string>
+    <string name="cd_forward">Avanti</string>
+    <string name="cd_go">Vai</string>
+    <string name="cd_refresh">Aggiorna</string>
+    <string name="cd_back">Indietro</string>
+
+    <string name="url_hint">Indirizzo web o ricerca</string>
+    <string name="btn_bookmark_add">Aggiungi segnalibro</string>
+    <string name="btn_bookmarks">Segnalibri</string>
+    <string name="btn_new_tab">Nuova scheda</string>
+    <string name="btn_close_tab">Chiudi scheda</string>
+    <string name="btn_save">Salva</string>
+    <string name="btn_apply">Applica</string>
+    <string name="btn_copy_log">Copia registro</string>
+    <string name="btn_close_app">Chiudi app</string>
+
+    <string name="search_engine_title">Scegli un motore di ricerca</string>
+    <string name="search_engine_button_desc">Motore di ricerca: %1$s. Tocca per cambiare.</string>
+    <string name="engine_google">Google</string>
+    <string name="engine_yandex">Yandex</string>
+    <string name="engine_yandex_short">Y</string>
+    <string name="engine_startpage">Startpage</string>
+    <string name="home_search_hint">Cosa vorresti cercare?</string>
+    <string name="home_search_button">Cerca</string>
+
+    <string name="tabs_dialog_title">Schede: %1$d</string>
+    <string name="blocked_counter_fmt">Bloccati: %1$d</string>
+    <string name="blocked_title">Pagina bloccata</string>
+    <string name="blocked_desc">Il dominio %1$s è stato bloccato da %2$s.</string>
+    <string name="error_screen_title">Errore</string>
+
+    <string name="toast_download_blocked">Download di un file potenzialmente pericoloso bloccato</string>
+    <string name="toast_downloads_restricted">I download di file sono limitati</string>
+
+    <string name="site_wikipedia">Wikipedia</string>
+    <string name="site_youtube">YouTube</string>
+    <string name="site_cartoon_games">Cartoon Games</string>
+    <string name="site_history">Cronologia</string>
+    <string name="home_title">Kinder Browser</string>
+    <string name="home_subtitle">Un browser sicuro per bambini e tutta la famiglia</string>
+
+    <string name="bookmarks_dialog_title">Segnalibri</string>
+    <string name="btn_clear_bookmarks">Cancella segnalibri</string>
+    <string name="toast_bookmark_no_page">Apri una pagina prima di aggiungere un segnalibro</string>
+    <string name="toast_bookmark_saved">Pagina salvata nei segnalibri</string>
+    <string name="toast_bookmarks_cleared">Segnalibri cancellati</string>
+    <string name="toast_bookmarks_empty">Nessun segnalibro</string>
+    <string name="toast_log_copied">Registro copiato</string>
+
+    <string name="dns_yandex_family">Yandex Family DNS</string>
+    <string name="dns_adguard_family">AdGuard Family DNS</string>
+    <string name="dns_opendns_family">OpenDNS FamilyShield</string>
+    <string name="dns_none">Nessuna protezione DNS (Sistema)</string>
+    <string name="dns_provider_choice">%1$s (Famiglia)</string>
+    <string name="dns_select_title">Scegli DNS famiglia</string>
+    <string name="dns_status">🛡️ DNS browser — %1$s</string>
+    <string name="dns_status_unavailable">DNS browser non disponibile</string>
+    <string name="toast_dns_updated">DNS famiglia aggiornato</string>
+    <string name="toast_dns_unavailable">Impossibile avviare GeckoView o applicare il DNS famiglia. Controlla la connessione.</string>
+
+    <string name="history_title">Cronologia di navigazione</string>
+    <string name="history_empty">La cronologia è vuota</string>
+    <string name="history_clear">Cancella cronologia</string>
+    <string name="history_cleared">Cronologia cancellata</string>
+
+    <string name="settings_cookies">Controllo Cookie</string>
+    <string name="cookies_title">Modalità Cookie</string>
+    <string name="cookies_accept_all">Accetta tutti i Cookie</string>
+    <string name="cookies_isolate">Sito attuale + isolamento (Consigliato)</string>
+    <string name="cookies_first_party">Solo del sito attuale</string>
+    <string name="cookies_none">Blocca tutti i Cookie</string>
+    <string name="cookies_clear">Cancella</string>
+    <string name="toast_cookies_updated">Impostazioni Cookie aggiornate</string>
+    <string name="toast_cookies_cleared">Cookie e cache cancellati</string>
+
+    <string name="settings_game_mode">Modalità Gioco (Schermo intero)</string>
+    <string name="settings_game_mode_sub">Nascondi le barre durante il gioco (Indietro per uscire)</string>
+
+    <string name="about_support_title">Informazioni / Supporto</string>
+    <string name="about_copyright">© 2026 Cainari Factory (Constantin Istratii).\nTutti i diritti riservati.</string>
+    <string name="about_support_message">Kinder Browser è un browser per famiglie basato su Mozilla GeckoView (Firefox). Il DNS-over-HTTPS famiglia scelto funziona solo in questo browser: l’app non modifica il DNS Wi‑Fi/mobile, non influisce su altre app e non usa VPN. Il sistema operativo può risolvere il nome del server DoH per avviare la connessione cifrata; GeckoView invia le richieste dei siti visitati tramite il provider DoH scelto. La cronologia è salvata localmente.\n\nSupporta lo sviluppo:\nIBAN: MD37VI022520100012543MDL\nBeneficiario: CONSTANTIN ISTRATII\nBanca: BC &quot;VictoriaBank&quot; S.A.\nSWIFT: VICBMD2X</string>
+    <string name="about_license">Licenza e Diritti (All Rights Reserved)</string>
+    <string name="about_privacy">Informativa sulla privacy</string>
+    <string name="about_report_bug">Segnala un bug</string>
+    <string name="about_star_github">GitHub / Metti una stella</string>
+    <string name="about_link_unavailable">Impossibile aprire il link</string>
+    <string name="cd_settings">Impostazioni</string>
+    <string name="settings_title">Impostazioni</string>
+    <string name="settings_bookmarks_count">Salvati: %1$d</string>
+    <string name="settings_search_engine">Motore di ricerca</string>
+    <string name="settings_history_sub">Visualizza i siti visitati</string>
+    <string name="tabs_count_fmt">Schede: %1$d</string>
+</resources>
