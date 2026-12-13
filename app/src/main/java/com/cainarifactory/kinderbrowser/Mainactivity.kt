@@ -762,6 +762,7 @@ class MainActivity : AppCompatActivity() {
         DnsProvider.YANDEX_FAMILY -> getString(R.string.dns_yandex_family)
         DnsProvider.ADGUARD_FAMILY -> getString(R.string.dns_adguard_family)
         DnsProvider.OPENDNS_FAMILY -> getString(R.string.dns_opendns_family)
+        DnsProvider.NONE -> getString(R.string.dns_none)
     }
 
     private fun searchEngineDisplayName(engine: SearchEngine): String = when (engine) {
@@ -772,7 +773,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun showDnsDialog() {
         val providers = DnsProvider.entries
-        val names = providers.map { getString(R.string.dns_provider_choice, providerDisplayName(it)) }.toTypedArray()
+        val names = providers.map { if (it == DnsProvider.NONE) providerDisplayName(it) else getString(R.string.dns_provider_choice, providerDisplayName(it)) }.toTypedArray()
         var selectedIdx = providers.indexOf(getProvider()).coerceAtLeast(0)
 
         AlertDialog.Builder(this)
