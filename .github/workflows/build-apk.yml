@@ -72,7 +72,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.1
-          name: Kinder Browser — Browser-only Family DNS v1.1 (build #${{ github.run_number }})
+          name: "Kinder Browser — Browser-only Family DNS v1.1 (build #${{ github.run_number }})"
           body: |
             Automated build #${{ github.run_number }} by **Cainari Factory** (Constantin Istratii).
             - Browser-only Family DNS-over-HTTPS using Yandex Family, AdGuard Family, or OpenDNS FamilyShield
