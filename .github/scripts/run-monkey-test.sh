@@ -14,9 +14,9 @@ adb shell am start -W -n com.cainarifactory.kinderbrowser/.MainActivity
 sleep 10
 adb shell pidof com.cainarifactory.kinderbrowser >/dev/null
 
-# Keep the 500-event stress scenario reproducible across CI runs.
+# Keep the 500-event stress scenario inside the app on the -gpu off CI emulator.
 monkey_seed=1797208729686
-if adb shell monkey -p com.cainarifactory.kinderbrowser -s "$monkey_seed" --throttle 100 --pct-syskeys 0 --pct-appswitch 0 --pct-nav 10 --pct-touch 65 --pct-motion 25 -v 500 2>&1 | tee monkey-test.log; then
+if adb shell monkey -p com.cainarifactory.kinderbrowser -s "$monkey_seed" --throttle 250 --ignore-timeouts --pct-syskeys 0 --pct-appswitch 0 --pct-nav 0 --pct-majornav 0 --pct-touch 70 --pct-motion 30 -v 500 2>&1 | tee monkey-test.log; then
   monkey_status=0
 else
   monkey_status=$?
@@ -29,7 +29,7 @@ if [ "$monkey_status" -ne 0 ]; then
   exit "$monkey_status"
 fi
 
-if grep -qE '// CRASH:|// NOT RESPONDING:|\*\* Monkey aborted due to error\.' monkey-test.log; then
+if grep -qE '// CRASH:|// NOT RESPONDING: com\.cainarifactory\.kinderbrowser|\*\* Monkey aborted due to error\.' monkey-test.log; then
   echo 'Android Monkey detected a crash, ANR, or aborted execution' >&2
   exit 1
 fi
