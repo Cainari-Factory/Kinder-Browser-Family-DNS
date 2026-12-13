@@ -24,16 +24,16 @@ jobs:
       - name: Accept Android SDK licenses
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
 
-      - name: Create local.properties
-        run: echo "sdk.dir=$ANDROID_HOME" > local.properties
+      - name: Create [invalid URL]
+        run: echo "sdk.dir=$ANDROID_HOME" > [invalid URL]
 
       - name: Download Gradle 8.10.2
         run: |
           curl -fsSL https://services.gradle.org/distributions/gradle-8.10.2-bin.zip -o /tmp/gradle.zip
           unzip -q /tmp/gradle.zip -d /tmp
 
-      - name: Run JVM unit tests and build ABI-split release APKs
-        run: /tmp/gradle-8.10.2/bin/gradle --no-daemon testDebugUnitTest assembleRelease
+      - name: Run JVM unit tests and build ABI-split release APKs & AAB
+        run: /tmp/gradle-8.10.2/bin/gradle --no-daemon testDebugUnitTest assembleRelease bundleRelease
 
       - name: Enable KVM for Android emulator
         run: |
@@ -62,28 +62,34 @@ jobs:
             logcat.log
           if-no-files-found: ignore
 
-      - name: Upload release APKs as workflow artifact
+      - name: Upload release APKs and AAB as workflow artifact
         uses: actions/upload-artifact@v4
         with:
           name: KinderBrowser-GeckoView-ABI-apks
-          path: app/build/outputs/apk/release/app-*-release.apk
+          path: |
+            app/build/outputs/apk/release/app-*-release.apk
+            app/build/outputs/bundle/release/app-release.aab
 
-      - name: Publish GeckoView APKs to Release v1.2
+      - name: Publish GeckoView APKs and AAB to Release v1.2
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.2
-          name: "Kinder Browser — GeckoView Family DNS v1.2 (build #${{ github.run_number }})"
+          name: "Kinder Browser — GeckoView Family DNS v1.2 (build #${{ [invalid URL]_number }})"
           body: |
-            Automated GeckoView build #${{ github.run_number }} by **Cainari Factory** (Constantin Istratii).
+            Automated GeckoView build #${{ [invalid URL]_number }} by **Cainari Factory** (Constantin Istratii).
 
             **Choose one APK matching the Android device CPU:**
             - `arm64-v8a` — most current Android phones and tablets
             - `armeabi-v7a` — 32-bit ARM devices
             - `x86_64` — Android emulators and some ChromeOS devices
 
+            Also includes `app-release.aab` (Android App Bundle).
+
             This release replaces Android WebView with Mozilla GeckoView and applies the selected Yandex Family, AdGuard Family, or OpenDNS FamilyShield DoH resolver inside Kinder Browser only. It does not install a VPN or change Android's DNS settings or other apps. The resolver hostname may use system DNS for bootstrap. v1.0 and v1.1 releases are not modified.
 
             Includes SafeSearch, download restrictions, Home, bookmarks, browsing history, and multi-tab navigation.
-          files: app/build/outputs/apk/release/app-*-release.apk
+          files: |
+            app/build/outputs/apk/release/app-*-release.apk
+            app/build/outputs/bundle/release/app-release.aab
           overwrite_files: true
           make_latest: true
