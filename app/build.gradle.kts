@@ -27,8 +27,9 @@ android {
     signingConfigs {
         create("release") {
             val keystorePath = System.getenv("KEYSTORE_PATH")
-            if (!keystorePath.isNullOrBlank() && file(keystorePath).exists()) {
-                storeFile = file(keystorePath)
+            val keystoreFile = keystorePath?.takeIf { it.isNotBlank() }?.let { rootProject.file(it) }
+            if (keystoreFile != null && keystoreFile.exists()) {
+                storeFile = keystoreFile
                 storePassword = System.getenv("KEYSTORE_PASSWORD")
                 keyAlias = System.getenv("KEY_ALIAS")
                 keyPassword = System.getenv("KEY_PASSWORD")
@@ -42,8 +43,9 @@ android {
         release {
             isMinifyEnabled = false
             isShrinkResources = false
-            val hasReleaseKey = !System.getenv("KEYSTORE_PATH").isNullOrBlank()
-            signingConfig = if (hasReleaseKey) {
+            val keystorePath = System.getenv("KEYSTORE_PATH")
+            val keystoreFile = keystorePath?.takeIf { it.isNotBlank() }?.let { rootProject.file(it) }
+            signingConfig = if (keystoreFile != null && keystoreFile.exists()) {
                 signingConfigs.getByName("release")
             } else {
                 signingConfigs.getByName("debug")
