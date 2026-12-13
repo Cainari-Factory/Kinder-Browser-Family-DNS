@@ -32,7 +32,7 @@
     <string name="tabs_dialog_title">Вкладок: %1$d</string>
     <string name="blocked_counter_fmt">Заблокировано: %1$d</string>
     <string name="blocked_title">Страница заблокирована</string>
-    <string name="blocked_desc">Домен %1$s заблокирован фильтром %2$s.</string>
+    <string name="blocked_desc">Домен %1$s заблокирован фильтром \%2$s.</string>
     <string name="error_screen_title">Ошибка</string>
 
     <string name="toast_download_blocked">Загрузка опасного файла заблокирована</string>
@@ -70,7 +70,10 @@
     <string name="history_cleared">История очищена</string>
 
     <string name="about_support_title">О приложении / Поддержка</string>
-    <string name="about_support_message">Kinder Browser — семейный браузер на движке Mozilla GeckoView (Firefox). Выбранный семейный DNS-over-HTTPS работает внутри этого браузера: приложение не меняет DNS Wi‑Fi/мобильной сети, не затрагивает другие приложения и не использует VPN. Имя DoH-сервера может разрешаться системным DNS для первоначального подключения к нему; запросы имён посещаемых сайтов выполняет GeckoView через выбранный DoH-провайдер. История просмотров хранится локально.\n\nПоддержать разработку:\nIBAN: MD37VI022520100012543MDL\nПолучатель: CONSTANTIN ISTRATII\nБанк: BC &quot;VictoriaBank&quot; S.A.\nSWIFT: VICBMD2X\n\nЧтобы сообщить об ошибке, нажмите кнопку ниже. Страница GitHub проекта доступна отдельной кнопкой.</string>
+    <string name="about_copyright">© 2026 Cainari Factory (Constantin Istratii).\nВсе права защищены.</string>
+    <string name="about_support_message">Kinder Browser — семейный браузер на движке Mozilla GeckoView (Firefox). Выбранный семейный DNS-over-HTTPS работает внутри этого браузера: приложение не меняет DNS Wi‑Fi/мобильной сети, не затрагивает другие приложения и не использует VPN. Имя DoH-сервера может разрешаться системным DNS для первоначального подключения к нему; запросы имён посещаемых сайтов выполняет GeckoView через выбранный DoH-провайдер. История просмотров хранится локально.\n\nПоддержать разработку:\nIBAN: MD37VI022520100012543MDL\nПолучатель: CONSTANTIN ISTRATII\nБанк: BC &quot;VictoriaBank&quot; S.A.\nSWIFT: VICBMD2X</string>
+    <string name="about_license">Лицензия и права (All Rights Reserved)</string>
+    <string name="about_privacy">Политика конфиденциальности</string>
     <string name="about_report_bug">Сообщить об ошибке</string>
     <string name="about_star_github">GitHub / поставить звезду</string>
     <string name="about_link_unavailable">Не удалось открыть ссылку</string>
