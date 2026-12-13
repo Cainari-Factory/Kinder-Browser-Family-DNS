@@ -248,7 +248,7 @@ class MainActivity : AppCompatActivity() {
 
                 if (scheme == "http" || scheme == "https") {
                     val safeUrl = FamilyDnsFilter.enforceSafeSearch(request.uri)
-                    if (request.target == GeckoSession.NavigationDelegate.LoadRequest.TARGET_WINDOW_NEW || safeUrl != request.uri) {
+                    if (request.target == GeckoSession.NavigationDelegate.TARGET_WINDOW_NEW || safeUrl != request.uri) {
                         session.loadUri(safeUrl)
                         return GeckoResult.deny()
                     }
