@@ -42,9 +42,6 @@ android {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
-            ndk {
-                abiFilters += listOf("armeabi-v7a", "arm64-v8a")
-            }
             val hasReleaseKey = !System.getenv("KEYSTORE_PATH").isNullOrBlank()
             signingConfig = if (hasReleaseKey) {
                 signingConfigs.getByName("release")
