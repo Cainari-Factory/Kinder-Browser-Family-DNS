@@ -68,6 +68,15 @@
             android:textSize="14sp" />
 
         <ImageButton
+            android:id="@+id/btnRefresh"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/cd_refresh"
+            android:src="@drawable/ic_refresh"
+            android:tint="#38BDF8" />
+
+        <ImageButton
             android:id="@+id/btnGo"
             android:layout_width="40dp"
             android:layout_height="40dp"
