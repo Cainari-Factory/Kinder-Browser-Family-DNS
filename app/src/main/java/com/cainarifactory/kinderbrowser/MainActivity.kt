@@ -1,30 +1,40 @@
 package com.cainarifactory.kinderbrowser
 
+import android.app.Dialog
 import android.content.Context
 import android.content.Intent
 import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.os.Bundle
+import android.text.TextUtils
 import android.util.Base64
+import android.view.Gravity
 import android.view.KeyEvent
 import android.view.View
+import android.view.ViewGroup
+import android.view.Window
 import android.view.inputmethod.EditorInfo
 import android.widget.Button
 import android.widget.EditText
 import android.widget.FrameLayout
+import android.widget.GridLayout
 import android.widget.ImageButton
+import android.widget.LinearLayout
 import android.widget.ProgressBar
+import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import org.json.JSONArray
+import org.json.JSONObject
 import org.mozilla.geckoview.AllowOrDeny
 import org.mozilla.geckoview.GeckoResult
 import org.mozilla.geckoview.GeckoSession
 import org.mozilla.geckoview.GeckoView
-import org.json.JSONArray
-import org.json.JSONObject
 import java.text.DateFormat
 import java.util.Date
 import java.util.Locale
@@ -81,7 +91,6 @@ class MainActivity : AppCompatActivity() {
     private lateinit var tvDnsBadge: TextView
     private lateinit var tvBlockedCounter: TextView
     private lateinit var btnTabs: Button
-    private lateinit var btnSearchEngine: Button
 
     private val tabs = mutableListOf<BrowserTab>()
     private val sessions = mutableMapOf<Int, GeckoSession>()
@@ -94,13 +103,25 @@ class MainActivity : AppCompatActivity() {
     private val prefs by lazy { getSharedPreferences("kinder_browser_prefs", Context.MODE_PRIVATE) }
 
     private val darkPalette = DarkPalette(
-        toolbarBg = "#182038",
-        pageBg = "#0F1423",
-        cardBg = "#182038",
-        textPrimary = "#F1F5F9",
+        toolbarBg = "#131A2B",
+        pageBg = "#0B0F19",
+        cardBg = "#172033",
+        textPrimary = "#F8FAFC",
         textSecondary = "#94A3B8",
         accent = "#38BDF8"
     )
+
+    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
+
+    private fun roundedBg(fillHex: String, radiusDp: Int, strokeHex: String? = null, strokeDp: Int = 1): GradientDrawable {
+        return GradientDrawable().apply {
+            setColor(Color.parseColor(fillHex))
+            cornerRadius = dp(radiusDp).toFloat()
+            if (strokeHex != null) {
+                setStroke(dp(strokeDp), Color.parseColor(strokeHex))
+            }
+        }
+    }
 
     private fun getProvider(): DnsProvider {
         val saved = prefs.getString("dns_provider", DnsProvider.YANDEX_FAMILY.id)
@@ -135,11 +156,9 @@ class MainActivity : AppCompatActivity() {
         tvDnsBadge = findViewById(R.id.tvDnsBadge)
         tvBlockedCounter = findViewById(R.id.tvBlockedCounter)
         btnTabs = findViewById(R.id.btnTabs)
-        btnSearchEngine = findViewById(R.id.btnSearchEngine)
 
         setupControls()
         applyThemeToUi(darkPalette)
-        updateSearchEngineButton()
 
         val initialTab = BrowserTab(id = 1, title = getString(R.string.home_title), isHome = true)
         tabs.add(initialTab)
@@ -189,7 +208,7 @@ class MainActivity : AppCompatActivity() {
             ): GeckoResult<AllowOrDeny>? {
                 val uri = Uri.parse(request.uri)
                 if (uri.scheme == "kinder" && uri.host == "history") {
-                    showHistoryDialog()
+                    runOnUiThread { showHistoryDialog() }
                     return GeckoResult.deny()
                 }
 
@@ -308,19 +327,221 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun showTabsDialog() {
-        val titles = tabs.mapIndexed { i, t ->
-            "${i + 1}. ${t.title.ifBlank { t.currentUrl.ifBlank { getString(R.string.home_title) } }}"
-        }.toTypedArray()
+        val dialog = Dialog(this, android.R.style.Theme_Black_NoTitleBar_Fullscreen)
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
 
-        AlertDialog.Builder(this)
-            .setTitle(getString(R.string.tabs_dialog_title, tabs.size))
-            .setItems(titles) { _, which ->
-                switchToTab(tabs[which].id, loadHomeIfNew = false)
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(Color.parseColor(darkPalette.pageBg))
+            layoutParams = ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT
+            )
+        }
+
+        val header = TextView(this).apply {
+            text = getString(R.string.tabs_dialog_title, tabs.size)
+            setTextColor(Color.parseColor(darkPalette.textPrimary))
+            textSize = 18f
+            setTypeface(typeface, Typeface.BOLD)
+            setPadding(dp(18), dp(16), dp(18), dp(12))
+        }
+        root.addView(header)
+
+        val scroll = ScrollView(this).apply {
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                0,
+                1f
+            )
+            setPadding(dp(12), dp(4), dp(12), dp(12))
+        }
+
+        val grid = GridLayout(this).apply {
+            columnCount = 2
+            layoutParams = ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            )
+        }
+
+        fun rebuildGrid() {
+            grid.removeAllViews()
+            header.text = getString(R.string.tabs_dialog_title, tabs.size)
+            btnTabs.text = tabs.size.toString()
+
+            tabs.forEach { tab ->
+                val isActive = tab.id == activeTabId
+                val card = LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+                    background = roundedBg(
+                        darkPalette.cardBg,
+                        18,
+                        if (isActive) darkPalette.accent else "#26324B",
+                        if (isActive) 2 else 1
+                    )
+                    setPadding(dp(10), dp(10), dp(10), dp(10))
+                    layoutParams = GridLayout.LayoutParams().apply {
+                        width = 0
+                        height = ViewGroup.LayoutParams.WRAP_CONTENT
+                        columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f)
+                        setMargins(dp(6), dp(6), dp(6), dp(6))
+                    }
+                    setOnClickListener {
+                        dialog.dismiss()
+                        switchToTab(tab.id, loadHomeIfNew = false)
+                    }
+                }
+
+                val previewBox = FrameLayout(this).apply {
+                    background = roundedBg("#0F1626", 12, "#1E293B", 1)
+                    layoutParams = LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        dp(135)
+                    )
+                }
+
+                val hostLabel = if (tab.isHome || tab.currentUrl.isBlank()) {
+                    "kinderbrowser"
+                } else {
+                    Uri.parse(tab.currentUrl).host?.removePrefix("www.") ?: tab.currentUrl
+                }
+
+                val centerPreview = LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+                    gravity = Gravity.CENTER
+                    setPadding(dp(10), dp(16), dp(10), dp(10))
+                    layoutParams = FrameLayout.LayoutParams(
+                        FrameLayout.LayoutParams.MATCH_PARENT,
+                        FrameLayout.LayoutParams.MATCH_PARENT
+                    )
+                }
+
+                val badgeText = TextView(this).apply {
+                    text = if (tab.isHome) "🏠" else hostLabel.take(1).uppercase(Locale.getDefault())
+                    gravity = Gravity.CENTER
+                    textSize = if (tab.isHome) 24f else 18f
+                    setTypeface(typeface, Typeface.BOLD)
+                    setTextColor(Color.parseColor(darkPalette.textPrimary))
+                    background = roundedBg(if (isActive) "#1D4ED8" else "#1E293B", 14)
+                    layoutParams = LinearLayout.LayoutParams(dp(44), dp(44))
+                }
+                centerPreview.addView(badgeText)
+
+                val previewDomain = TextView(this).apply {
+                    text = hostLabel
+                    setTextColor(Color.parseColor(darkPalette.textSecondary))
+                    textSize = 11f
+                    gravity = Gravity.CENTER
+                    maxLines = 1
+                    ellipsize = TextUtils.TruncateAt.END
+                    setPadding(0, dp(8), 0, 0)
+                }
+                centerPreview.addView(previewDomain)
+                previewBox.addView(centerPreview)
+
+                val closeBtn = TextView(this).apply {
+                    text = "✕"
+                    gravity = Gravity.CENTER
+                    textSize = 13f
+                    setTypeface(typeface, Typeface.BOLD)
+                    setTextColor(Color.parseColor(darkPalette.textPrimary))
+                    background = roundedBg("#334155", 14)
+                    layoutParams = FrameLayout.LayoutParams(dp(26), dp(26), Gravity.TOP or Gravity.END).apply {
+                        setMargins(0, dp(6), dp(6), 0)
+                    }
+                    setOnClickListener {
+                        closeTab(tab.id)
+                        rebuildGrid()
+                    }
+                }
+                previewBox.addView(closeBtn)
+                card.addView(previewBox)
+
+                val titleView = TextView(this).apply {
+                    text = tab.title.ifBlank { getString(R.string.home_title) }
+                    setTextColor(Color.parseColor(darkPalette.textPrimary))
+                    textSize = 13f
+                    setTypeface(typeface, Typeface.BOLD)
+                    maxLines = 1
+                    ellipsize = TextUtils.TruncateAt.END
+                    setPadding(dp(2), dp(8), dp(2), 0)
+                }
+                card.addView(titleView)
+
+                val subView = TextView(this).apply {
+                    text = hostLabel
+                    setTextColor(Color.parseColor(darkPalette.textSecondary))
+                    textSize = 11f
+                    maxLines = 1
+                    ellipsize = TextUtils.TruncateAt.END
+                    setPadding(dp(2), dp(2), dp(2), 0)
+                }
+                card.addView(subView)
+
+                grid.addView(card)
             }
-            .setPositiveButton(R.string.btn_new_tab) { _, _ -> openNewTab() }
-            .setNeutralButton(R.string.btn_close_tab) { _, _ -> closeTab(activeTabId) }
-            .setNegativeButton(android.R.string.cancel, null)
-            .show()
+        }
+
+        rebuildGrid()
+        scroll.addView(grid)
+        root.addView(scroll)
+
+        val bottomPanel = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setBackgroundColor(Color.parseColor(darkPalette.toolbarBg))
+            setPadding(dp(18), dp(10), dp(18), dp(14))
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            )
+        }
+
+        val addBtn = TextView(this).apply {
+            text = "+"
+            gravity = Gravity.CENTER
+            textSize = 24f
+            setTextColor(Color.parseColor(darkPalette.textPrimary))
+            background = roundedBg("#1E293B", 22, "#2B3856", 1)
+            layoutParams = LinearLayout.LayoutParams(dp(44), dp(44))
+            setOnClickListener {
+                dialog.dismiss()
+                openNewTab()
+            }
+        }
+
+        val countPill = TextView(this).apply {
+            text = getString(R.string.tabs_count_fmt, tabs.size)
+            gravity = Gravity.CENTER
+            textSize = 14f
+            setTypeface(typeface, Typeface.BOLD)
+            setTextColor(Color.parseColor(darkPalette.textPrimary))
+            background = roundedBg("#1E293B", 20, "#2B3856", 1)
+            setPadding(dp(18), dp(10), dp(18), dp(10))
+            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
+                setMargins(dp(16), 0, dp(16), 0)
+            }
+        }
+
+        val doneBtn = TextView(this).apply {
+            text = "✓"
+            gravity = Gravity.CENTER
+            textSize = 18f
+            setTypeface(typeface, Typeface.BOLD)
+            setTextColor(Color.parseColor("#0B0F19"))
+            background = roundedBg(darkPalette.accent, 22)
+            layoutParams = LinearLayout.LayoutParams(dp(44), dp(44))
+            setOnClickListener { dialog.dismiss() }
+        }
+
+        bottomPanel.addView(addBtn)
+        bottomPanel.addView(countPill)
+        bottomPanel.addView(doneBtn)
+        root.addView(bottomPanel)
+
+        dialog.setContentView(root)
+        dialog.show()
     }
 
     private fun openNewTab() {
@@ -369,10 +590,129 @@ class MainActivity : AppCompatActivity() {
         }
         findViewById<ImageButton>(R.id.btnAbout).setOnClickListener { showAboutDialog() }
         findViewById<ImageButton>(R.id.btnBookmarkAdd).setOnClickListener { addCurrentPageToBookmarks() }
-        findViewById<ImageButton>(R.id.btnBookmarks).setOnClickListener { showBookmarksDialog() }
-        btnSearchEngine.setOnClickListener { showSearchEngineDialog() }
         btnTabs.setOnClickListener { showTabsDialog() }
-        findViewById<ImageButton>(R.id.btnParental).setOnClickListener { showDnsDialog() }
+        findViewById<ImageButton>(R.id.btnSettings).setOnClickListener { showSettingsDialog() }
+    }
+
+    private fun showSettingsDialog() {
+        val dialog = Dialog(this)
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
+        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+
+        val container = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = roundedBg(darkPalette.toolbarBg, 22, "#26324B", 1)
+            setPadding(dp(18), dp(18), dp(18), dp(14))
+        }
+
+        val titleView = TextView(this).apply {
+            text = getString(R.string.settings_title)
+            setTextColor(Color.parseColor(darkPalette.textPrimary))
+            textSize = 18f
+            setTypeface(typeface, Typeface.BOLD)
+            setPadding(dp(4), 0, dp(4), dp(12))
+        }
+        container.addView(titleView)
+
+        fun addSettingRow(icon: String, title: String, subtitle: String, onClick: () -> Unit) {
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                background = roundedBg(darkPalette.cardBg, 14, "#243047", 1)
+                setPadding(dp(14), dp(12), dp(14), dp(12))
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+                ).apply {
+                    bottomMargin = dp(8)
+                }
+                setOnClickListener {
+                    dialog.dismiss()
+                    onClick()
+                }
+            }
+
+            val iconView = TextView(this).apply {
+                text = icon
+                textSize = 18f
+                setPadding(0, 0, dp(12), 0)
+            }
+            row.addView(iconView)
+
+            val textCol = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+            }
+            textCol.addView(TextView(this).apply {
+                text = title
+                setTextColor(Color.parseColor(darkPalette.textPrimary))
+                textSize = 14f
+                setTypeface(typeface, Typeface.BOLD)
+            })
+            textCol.addView(TextView(this).apply {
+                text = subtitle
+                setTextColor(Color.parseColor(darkPalette.textSecondary))
+                textSize = 12f
+                maxLines = 1
+                ellipsize = TextUtils.TruncateAt.END
+            })
+            row.addView(textCol)
+
+            row.addView(TextView(this).apply {
+                text = "›"
+                setTextColor(Color.parseColor(darkPalette.accent))
+                textSize = 18f
+                setTypeface(typeface, Typeface.BOLD)
+            })
+
+            container.addView(row)
+        }
+
+        val bookmarksCount = loadBookmarks().size
+        addSettingRow(
+            "⭐",
+            getString(R.string.btn_bookmarks),
+            getString(R.string.settings_bookmarks_count, bookmarksCount)
+        ) { showBookmarksDialog() }
+
+        addSettingRow(
+            "🔍",
+            getString(R.string.settings_search_engine),
+            searchEngineDisplayName(getSearchEngine())
+        ) { showSearchEngineDialog() }
+
+        addSettingRow(
+            "🛡️",
+            getString(R.string.cd_parental),
+            providerDisplayName(getProvider())
+        ) { showDnsDialog() }
+
+        addSettingRow(
+            "🕒",
+            getString(R.string.history_title),
+            getString(R.string.settings_history_sub)
+        ) { showHistoryDialog() }
+
+        addSettingRow(
+            "ℹ️",
+            getString(R.string.about_support_title),
+            "Kinder Browser v1.2"
+        ) { showAboutDialog() }
+
+        val closeBtn = TextView(this).apply {
+            text = getString(android.R.string.cancel)
+            gravity = Gravity.CENTER
+            setTextColor(Color.parseColor(darkPalette.accent))
+            textSize = 14f
+            setTypeface(typeface, Typeface.BOLD)
+            setPadding(dp(12), dp(10), dp(12), dp(4))
+            setOnClickListener { dialog.dismiss() }
+        }
+        container.addView(closeBtn)
+
+        dialog.setContentView(container)
+        dialog.window?.setLayout((resources.displayMetrics.widthPixels * 0.92).toInt(), ViewGroup.LayoutParams.WRAP_CONTENT)
+        dialog.show()
     }
 
     private fun providerDisplayName(provider: DnsProvider): String = when (provider) {
@@ -490,20 +830,99 @@ class MainActivity : AppCompatActivity() {
             Toast.makeText(this, R.string.toast_bookmarks_empty, Toast.LENGTH_SHORT).show()
             return
         }
-        val labels = items.mapIndexed { idx, b -> "${idx + 1}. ${b.title}" }.toTypedArray()
 
-        AlertDialog.Builder(this)
-            .setTitle(R.string.bookmarks_dialog_title)
-            .setItems(labels) { _, which ->
-                val targetUrl = items[which].url
-                sessions[activeTabId]?.loadUri(FamilyDnsFilter.enforceSafeSearch(targetUrl))
+        val dialog = Dialog(this)
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
+        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+
+        val container = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = roundedBg(darkPalette.toolbarBg, 22, "#26324B", 1)
+            setPadding(dp(16), dp(16), dp(16), dp(12))
+        }
+
+        container.addView(TextView(this).apply {
+            text = getString(R.string.bookmarks_dialog_title)
+            setTextColor(Color.parseColor(darkPalette.textPrimary))
+            textSize = 18f
+            setTypeface(typeface, Typeface.BOLD)
+            setPadding(dp(4), 0, dp(4), dp(10))
+        })
+
+        val scroll = ScrollView(this).apply {
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                dp(320)
+            )
+        }
+        val listLayout = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+
+        items.forEach { b ->
+            val host = Uri.parse(b.url).host?.removePrefix("www.") ?: b.url
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                background = roundedBg(darkPalette.cardBg, 14, "#243047", 1)
+                setPadding(dp(12), dp(10), dp(12), dp(10))
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+                ).apply { bottomMargin = dp(8) }
+                setOnClickListener {
+                    dialog.dismiss()
+                    sessions[activeTabId]?.loadUri(FamilyDnsFilter.enforceSafeSearch(b.url))
+                }
             }
-            .setNeutralButton(R.string.btn_clear_bookmarks) { _, _ ->
+            row.addView(TextView(this).apply {
+                text = b.title
+                setTextColor(Color.parseColor(darkPalette.textPrimary))
+                textSize = 14f
+                setTypeface(typeface, Typeface.BOLD)
+                maxLines = 1
+                ellipsize = TextUtils.TruncateAt.END
+            })
+            row.addView(TextView(this).apply {
+                text = host
+                setTextColor(Color.parseColor(darkPalette.textSecondary))
+                textSize = 12f
+                maxLines = 1
+                ellipsize = TextUtils.TruncateAt.END
+            })
+            listLayout.addView(row)
+        }
+
+        scroll.addView(listLayout)
+        container.addView(scroll)
+
+        val actions = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.END
+            setPadding(0, dp(10), 0, 0)
+        }
+        actions.addView(TextView(this).apply {
+            text = getString(R.string.btn_clear_bookmarks)
+            setTextColor(Color.parseColor("#F87171"))
+            textSize = 13f
+            setTypeface(typeface, Typeface.BOLD)
+            setPadding(dp(12), dp(8), dp(16), dp(8))
+            setOnClickListener {
                 saveBookmarks(emptyList())
-                Toast.makeText(this, R.string.toast_bookmarks_cleared, Toast.LENGTH_SHORT).show()
+                Toast.makeText(this@MainActivity, R.string.toast_bookmarks_cleared, Toast.LENGTH_SHORT).show()
+                dialog.dismiss()
             }
-            .setNegativeButton(android.R.string.cancel, null)
-            .show()
+        })
+        actions.addView(TextView(this).apply {
+            text = getString(android.R.string.cancel)
+            setTextColor(Color.parseColor(darkPalette.accent))
+            textSize = 13f
+            setTypeface(typeface, Typeface.BOLD)
+            setPadding(dp(12), dp(8), dp(8), dp(8))
+            setOnClickListener { dialog.dismiss() }
+        })
+        container.addView(actions)
+
+        dialog.setContentView(container)
+        dialog.window?.setLayout((resources.displayMetrics.widthPixels * 0.92).toInt(), ViewGroup.LayoutParams.WRAP_CONTENT)
+        dialog.show()
     }
 
     private fun loadHistory(): MutableList<HistoryItem> {
@@ -544,9 +963,11 @@ class MainActivity : AppCompatActivity() {
 
     private fun recordHistory(url: String, title: String) {
         if (!url.startsWith("http://") && !url.startsWith("https://")) return
+        val uri = Uri.parse(url)
+        if (uri.host?.contains("google.") == true && uri.path == "/url") return
         val items = loadHistory()
         items.removeAll { it.url.equals(url, ignoreCase = true) }
-        items.add(0, HistoryItem(title = title.trim().ifEmpty { url }, url = url, visitedAt = System.currentTimeMillis()))
+        items.add(0, HistoryItem(title = title.trim().ifEmpty { uri.host ?: url }, url = url, visitedAt = System.currentTimeMillis()))
         saveHistory(items)
     }
 
@@ -556,22 +977,136 @@ class MainActivity : AppCompatActivity() {
             Toast.makeText(this, R.string.history_empty, Toast.LENGTH_SHORT).show()
             return
         }
-        val labels = items.map { item ->
-            val date = if (item.visitedAt > 0L) DateFormat.getDateTimeInstance().format(Date(item.visitedAt)) else ""
-            if (date.isEmpty()) "${item.title}\n${item.url}" else "${item.title}\n${item.url}\n$date"
-        }.toTypedArray()
 
-        AlertDialog.Builder(this)
-            .setTitle(R.string.history_title)
-            .setItems(labels) { _, which ->
-                sessions[activeTabId]?.loadUri(FamilyDnsFilter.enforceSafeSearch(items[which].url))
-            }
-            .setNeutralButton(R.string.history_clear) { _, _ ->
+        val dialog = Dialog(this)
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
+        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+
+        val container = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = roundedBg(darkPalette.toolbarBg, 22, "#26324B", 1)
+            setPadding(dp(16), dp(16), dp(16), dp(14))
+        }
+
+        val headerRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(4), 0, dp(2), dp(12))
+        }
+        headerRow.addView(TextView(this).apply {
+            text = getString(R.string.history_title)
+            setTextColor(Color.parseColor(darkPalette.textPrimary))
+            textSize = 18f
+            setTypeface(typeface, Typeface.BOLD)
+            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+        })
+        headerRow.addView(TextView(this).apply {
+            text = getString(R.string.history_clear)
+            setTextColor(Color.parseColor("#F87171"))
+            textSize = 12f
+            setTypeface(typeface, Typeface.BOLD)
+            background = roundedBg("#2B1B24", 12, "#4C1D2B", 1)
+            setPadding(dp(10), dp(6), dp(10), dp(6))
+            setOnClickListener {
                 saveHistory(emptyList())
-                Toast.makeText(this, R.string.history_cleared, Toast.LENGTH_SHORT).show()
+                Toast.makeText(this@MainActivity, R.string.history_cleared, Toast.LENGTH_SHORT).show()
+                dialog.dismiss()
             }
-            .setNegativeButton(android.R.string.cancel, null)
-            .show()
+        })
+        headerRow.addView(TextView(this).apply {
+            text = "✕"
+            gravity = Gravity.CENTER
+            textSize = 14f
+            setTypeface(typeface, Typeface.BOLD)
+            setTextColor(Color.parseColor(darkPalette.textSecondary))
+            background = roundedBg("#1E293B", 14)
+            layoutParams = LinearLayout.LayoutParams(dp(28), dp(28)).apply {
+                marginStart = dp(8)
+            }
+            setOnClickListener { dialog.dismiss() }
+        })
+        container.addView(headerRow)
+
+        val scroll = ScrollView(this).apply {
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                (resources.displayMetrics.heightPixels * 0.58).toInt()
+            )
+        }
+        val listLayout = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+
+        val timeFmt = DateFormat.getTimeInstance(DateFormat.SHORT)
+        items.forEach { item ->
+            val host = Uri.parse(item.url).host?.removePrefix("www.") ?: item.url
+            val timeStr = if (item.visitedAt > 0L) timeFmt.format(Date(item.visitedAt)) else ""
+
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                background = roundedBg(darkPalette.cardBg, 14, "#243047", 1)
+                setPadding(dp(12), dp(10), dp(12), dp(10))
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+                ).apply { bottomMargin = dp(8) }
+                setOnClickListener {
+                    dialog.dismiss()
+                    sessions[activeTabId]?.loadUri(FamilyDnsFilter.enforceSafeSearch(item.url))
+                }
+            }
+
+            row.addView(TextView(this).apply {
+                text = host.take(1).uppercase(Locale.getDefault())
+                gravity = Gravity.CENTER
+                textSize = 14f
+                setTypeface(typeface, Typeface.BOLD)
+                setTextColor(Color.parseColor(darkPalette.textPrimary))
+                background = roundedBg("#1E3A5F", 18)
+                layoutParams = LinearLayout.LayoutParams(dp(36), dp(36)).apply {
+                    marginEnd = dp(12)
+                }
+            })
+
+            val textCol = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+            }
+            textCol.addView(TextView(this).apply {
+                text = item.title
+                setTextColor(Color.parseColor(darkPalette.textPrimary))
+                textSize = 14f
+                setTypeface(typeface, Typeface.BOLD)
+                maxLines = 1
+                ellipsize = TextUtils.TruncateAt.END
+            })
+            textCol.addView(TextView(this).apply {
+                text = host
+                setTextColor(Color.parseColor(darkPalette.textSecondary))
+                textSize = 12f
+                maxLines = 1
+                ellipsize = TextUtils.TruncateAt.END
+                setPadding(0, dp(2), 0, 0)
+            })
+            row.addView(textCol)
+
+            if (timeStr.isNotEmpty()) {
+                row.addView(TextView(this).apply {
+                    text = timeStr
+                    setTextColor(Color.parseColor(darkPalette.textSecondary))
+                    textSize = 11f
+                    setPadding(dp(8), 0, 0, 0)
+                })
+            }
+
+            listLayout.addView(row)
+        }
+
+        scroll.addView(listLayout)
+        container.addView(scroll)
+
+        dialog.setContentView(container)
+        dialog.window?.setLayout((resources.displayMetrics.widthPixels * 0.92).toInt(), ViewGroup.LayoutParams.WRAP_CONTENT)
+        dialog.show()
     }
 
     private fun showAboutDialog() {
@@ -609,7 +1144,6 @@ class MainActivity : AppCompatActivity() {
             .setPositiveButton(R.string.btn_save) { _, _ ->
                 val selected = engines[selectedIdx]
                 prefs.edit().putString("search_engine", selected.name).apply()
-                updateSearchEngineButton()
                 val tab = tabs.firstOrNull { it.id == activeTabId }
                 val session = sessions[activeTabId]
                 if (tab != null && tab.isHome && session != null) {
@@ -618,16 +1152,6 @@ class MainActivity : AppCompatActivity() {
             }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
-    }
-
-    private fun updateSearchEngineButton() {
-        val engine = getSearchEngine()
-        btnSearchEngine.text = if (engine == SearchEngine.YANDEX) {
-            getString(R.string.engine_yandex_short)
-        } else {
-            engine.buttonLabel
-        }
-        btnSearchEngine.contentDescription = getString(R.string.search_engine_button_desc, searchEngineDisplayName(engine))
     }
 
     private fun applyThemeToUi(theme: DarkPalette) {
@@ -643,10 +1167,9 @@ class MainActivity : AppCompatActivity() {
 
         urlInput.setTextColor(textColor)
         urlInput.setHintTextColor(subTextColor)
-        tvDnsBadge.setTextColor(textColor)
+        tvDnsBadge.setTextColor(Color.parseColor(theme.accent))
         tvBlockedCounter.setTextColor(subTextColor)
-        btnTabs.setTextColor(textColor)
-        btnSearchEngine.setTextColor(textColor)
+        btnTabs.setTextColor(Color.parseColor(theme.accent))
     }
 
     private fun updateStatusBar() {
@@ -686,49 +1209,57 @@ class MainActivity : AppCompatActivity() {
                   margin: 0; min-height: 100vh; padding: 24px 16px;
                   display: flex; align-items: center; justify-content: center;
                   font-family: -apple-system, Roboto, sans-serif;
-                  background: ${theme.pageBg}; color: ${theme.textPrimary}; text-align: center;
+                  background: radial-gradient(circle at top, #172038 0%, ${theme.pageBg} 72%);
+                  color: ${theme.textPrimary}; text-align: center;
                 }
                 main { width: 100%; max-width: 440px; }
-                h1 { font-size: 23px; margin: 0 0 8px; font-weight: 700; }
+                h1 { font-size: 24px; margin: 0 0 8px; font-weight: 800; letter-spacing: -0.3px; }
                 p { font-size: 14px; color: ${theme.textSecondary}; margin: 0 0 22px; }
                 form { display: flex; gap: 8px; width: 100%; margin: 0 auto 22px; }
                 input[type=search] {
-                  flex: 1; min-width: 0; padding: 13px 15px; border-radius: 14px;
-                  border: 1px solid #334155; background: ${theme.cardBg};
+                  flex: 1; min-width: 0; padding: 13px 16px; border-radius: 16px;
+                  border: 1px solid #2B3856; background: ${theme.cardBg};
                   color: ${theme.textPrimary}; font-size: 15px;
                 }
                 input[type=search]::placeholder { color: ${theme.textSecondary}; }
                 button[type=submit] {
-                  padding: 0 16px; border: 0; border-radius: 14px;
-                  background: ${theme.accent}; color: #0F1423; font-size: 14px; font-weight: 700;
+                  padding: 0 18px; border: 0; border-radius: 16px;
+                  background: ${theme.accent}; color: #0B0F19; font-size: 14px; font-weight: 700;
                 }
                 .grid {
                   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
                   gap: 12px; width: 100%; margin: 0 auto;
                 }
                 a.card {
-                  display: flex; min-height: 94px; padding: 16px 10px; border-radius: 16px;
+                  display: flex; min-height: 98px; padding: 16px 10px; border-radius: 18px;
                   align-items: center; justify-content: center; flex-direction: column;
                   background: ${theme.cardBg}; color: ${theme.textPrimary}; text-decoration: none;
-                  font-weight: 600; font-size: 14px; border: 1px solid ${theme.accent};
+                  font-weight: 600; font-size: 14px; border: 1px solid #26324B;
                 }
-                a.card .brand-icon { display: flex; width: 46px; height: 34px; margin-bottom: 8px; align-items: center; justify-content: center; }
-                a.wikipedia-card { background: #F8F9FA; color: #202122; border-color: #A2A9B1; }
+                a.card .brand-icon { display: flex; width: 48px; height: 36px; margin-bottom: 8px; align-items: center; justify-content: center; }
+                a.wikipedia-card { background: #F8FAFC; color: #1E293B; border-color: #CBD5E1; }
                 .wiki-icon {
                   width: 46px !important; height: 46px !important; border-radius: 50%;
-                  background: #FFFFFF; border: 1px solid #A2A9B1; color: #202122;
-                  font-family: Georgia, serif; font-size: 34px; font-weight: 400;
+                  background: #FFFFFF; border: 1px solid #CBD5E1; color: #1E293B;
+                  font-family: Georgia, serif; font-size: 32px; font-weight: 400;
                 }
-                a.youtube-card { background: #181818; color: #FFFFFF; border-color: #FF0033; }
+                a.youtube-card { background: #141418; color: #FFFFFF; border-color: #EF4444; }
                 .youtube-icon { position: relative; width: 44px !important; height: 30px !important; border-radius: 8px; background: #FF0033; }
                 .youtube-icon::after {
                   content: ""; position: absolute; left: 18px; top: 7px;
                   border-top: 8px solid transparent; border-bottom: 8px solid transparent;
                   border-left: 12px solid #FFFFFF;
                 }
-                a.cartoon-games-card { border-color: #00A8E0; }
-                a.history-card { border-color: #8B7CF6; }
-                .emoji-icon { font-size: 29px; }
+                a.cartoon-games-card { border-color: #38BDF8; background: #131E33; grid-column: span 2; }
+                .cn-icon { display: inline-flex !important; width: auto !important; height: 34px !important; gap: 3px; }
+                .cn-c, .cn-n {
+                  display: inline-flex; width: 28px; height: 28px; align-items: center; justify-content: center;
+                  font-family: 'Arial Black', Impact, sans-serif; font-size: 18px; font-weight: 900; border-radius: 5px;
+                }
+                .cn-c { background: #000000; color: #FFFFFF; border: 1.5px solid #FFFFFF; }
+                .cn-n { background: #FFFFFF; color: #000000; border: 1.5px solid #000000; }
+                a.history-card { border-color: #818CF8; background: #171B33; }
+                .emoji-icon { font-size: 28px; }
               </style>
             </head>
             <body>
@@ -742,8 +1273,7 @@ class MainActivity : AppCompatActivity() {
                 <div class="grid">
                   <a class="card wikipedia-card" href="https://en.wikipedia.org/wiki/Fairy_tale"><span class="brand-icon wiki-icon">W</span>$wikipediaLabel</a>
                   <a class="card youtube-card" href="https://youtube.com/@disneychannelanimation?feature=shared"><span class="brand-icon youtube-icon"></span>$youtubeLabel</a>
-                  <a class="card cartoon-games-card" href="https://cartoongames.io/"><span class="brand-icon emoji-icon">🎮</span>$cartoonGamesLabel</a>
-                  <a class="card history-card" href="kinder://history"><span class="brand-icon emoji-icon">🕒</span>$historyLabel</a>
+                  <a class="card cartoon-games-card" href="https://cartoongames.io/"><span class="brand-icon cn-icon"><span class="cn-c">C</span><span class="cn-n">N</span></span>$cartoonGamesLabel</a>
                 </div>
               </main>
             </body>
@@ -755,12 +1285,11 @@ class MainActivity : AppCompatActivity() {
 
     override fun onDestroy() {
         geckoViews.values.forEach { view ->
-            (view.parent as? android.view.ViewGroup)?.removeView(view)
+            (view.parent as? ViewGroup)?.removeView(view)
         }
         geckoViews.clear()
         sessions.values.forEach { runCatching { it.close() } }
         sessions.clear()
         super.onDestroy()
     }
-
 }
