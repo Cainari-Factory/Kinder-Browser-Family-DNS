@@ -44,18 +44,4 @@ The **About/Support** button opens the app description, bug-report link, GitHub 
 
 ## Automated tests and CI/CD
 
-GitHub Actions runs JVM unit tests, builds the ABI-split release APKs and release AAB, runs 500 randomized UI events with Android Monkey on an `x86_64` Android emulator, and publishes the build artifacts and Release `v1.2`.
-
-## Privacy and child safety
-
-Browsing history, bookmarks, and site cookies/sessions are stored locally in the app. Website hostname resolution is configured within the GeckoView runtime used by Kinder Browser; no VPN is used and Android's DNS settings and other apps are untouched. When DoH is enabled, the DoH service hostname may use the device resolver for initial bootstrap. Websites receive information as part of normal browsing. Adults should review the settings and supervise children’s browsing.
-## License
-
-Copyright (c) 2026 Constantin Istratii (Cainari Factory). All rights reserved. See [LICENSE](LICENSE) and [NOTICE](NOTICE) for details.
-## Screenshots
-
-<p align="center">
-  <img width="220" alt="Kinder Browser Home" src="https://github.com/user-attachments/assets/7412c91d-8ca5-44bb-a9ab-99d6cc6f046f" />
-  <img width="220" alt="Kinder Browser Settings" src="https://github.com/user-attachments/assets/63fb5c9d-0673-4836-a116-2a9ec8ca6ca5" />
-  <img width="220" alt="Kinder Browser Search" src="https://github.com/user-attachments/assets/04c261ce-bdbe-4094-a284-90dca57f013b" />
-</p>
+- **GitHub Actions:** Runs JVM unit tests, builds the ABI-split release APKs and release AAB, runs 500 randomized UI events with Android Monkey on an `x86_64` Android emulator, and publishes the build artifacts and Release `v1.2
