@@ -27,7 +27,6 @@ import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
-import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
@@ -97,6 +96,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var tvDnsBadge: TextView
     private lateinit var tvBlockedCounter: TextView
     private lateinit var btnTabs: ImageButton
+    private lateinit var tvLockIcon: TextView
 
     private val tabs = mutableListOf<BrowserTab>()
     private val sessions = mutableMapOf<Int, GeckoSession>()
@@ -311,7 +311,10 @@ class MainActivity : AppCompatActivity() {
                 if (!url.startsWith("data:") && !url.startsWith("about:")) {
                     tab.currentUrl = url
                     tab.isHome = false
-                    if (tab.id == activeTabId) urlInput.setText(url)
+                    if (tab.id == activeTabId) {
+                        urlInput.setText(url)
+                        updateLockIcon(url, isHome = false)
+                    }
                 }
             }
 
@@ -354,6 +357,7 @@ class MainActivity : AppCompatActivity() {
 
             webViewContainer.addView(view)
             urlInput.setText(if (tab.isHome) "" else tab.currentUrl)
+            updateLockIcon(tab.currentUrl, tab.isHome)
 
             if (existingSession == null) {
                 if (tab.isHome || tab.currentUrl.isBlank()) {
@@ -615,6 +619,22 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun setupControls() {
+        tvLockIcon = TextView(this).apply {
+            text = "🔒"
+            textSize = 14f
+            gravity = Gravity.CENTER
+            setPadding(dp(4), 0, dp(2), 0)
+            visibility = View.GONE
+        }
+        val topBarLayout = topBar as LinearLayout
+        val urlIndex = topBarLayout.indexOfChild(urlInput).coerceAtLeast(0)
+        topBarLayout.addView(tvLockIcon, urlIndex)
+
+        urlInput.setSelectAllOnFocus(true)
+        urlInput.setOnClickListener {
+            if (urlInput.hasFocus()) urlInput.selectAll()
+        }
+
         urlInput.setOnEditorActionListener { _, actionId, event ->
             if (actionId == EditorInfo.IME_ACTION_GO ||
                 (event != null && event.keyCode == KeyEvent.KEYCODE_ENTER && event.action == KeyEvent.ACTION_DOWN)
@@ -805,33 +825,95 @@ class MainActivity : AppCompatActivity() {
 
     private fun showDnsDialog() {
         val providers = DnsProvider.entries
-        val names = providers.map { if (it == DnsProvider.NONE) providerDisplayName(it) else getString(R.string.dns_provider_choice, providerDisplayName(it)) }.toTypedArray()
-        var selectedIdx = providers.indexOf(getProvider()).coerceAtLeast(0)
+        val current = getProvider()
+        val dialog = Dialog(this)
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
+        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
 
-        AlertDialog.Builder(this)
-            .setTitle(R.string.dns_select_title)
-            .setSingleChoiceItems(names, selectedIdx) { _, which -> selectedIdx = which }
-            .setPositiveButton(R.string.btn_apply) { _, _ ->
-                val selectedProvider = providers[selectedIdx]
-                if (selectedProvider == getProvider()) return@setPositiveButton
-                prefs.edit().putString("dns_provider", selectedProvider.id).apply()
+        val container = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = roundedBg(darkPalette.toolbarBg, 22, "#26324B", 1)
+            setPadding(dp(18), dp(18), dp(18), dp(14))
+        }
 
-                try {
-                    (application as KinderBrowserApplication).updateDnsProvider(selectedProvider)
-                    geckoRuntimeReady = true
-                    updateStatusBar()
-                    Toast.makeText(this, R.string.toast_dns_updated, Toast.LENGTH_SHORT).show()
-                    val activeTab = tabs.firstOrNull { it.id == activeTabId }
-                    if (activeTab != null && !activeTab.isHome) {
-                        sessions[activeTabId]?.reload()
+        container.addView(TextView(this).apply {
+            text = getString(R.string.dns_select_title)
+            setTextColor(Color.parseColor(darkPalette.textPrimary))
+            textSize = 18f
+            setTypeface(typeface, Typeface.BOLD)
+            setPadding(dp(4), 0, dp(4), dp(12))
+        })
+
+        providers.forEach { provider ->
+            val selected = provider == current
+            val label = if (provider == DnsProvider.NONE) {
+                providerDisplayName(provider)
+            } else {
+                getString(R.string.dns_provider_choice, providerDisplayName(provider))
+            }
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                background = roundedBg(
+                    darkPalette.cardBg,
+                    14,
+                    if (selected) darkPalette.accent else "#243047",
+                    if (selected) 2 else 1
+                )
+                setPadding(dp(14), dp(12), dp(14), dp(12))
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+                ).apply { bottomMargin = dp(8) }
+                setOnClickListener {
+                    dialog.dismiss()
+                    if (provider == getProvider()) return@setOnClickListener
+                    prefs.edit().putString("dns_provider", provider.id).apply()
+                    try {
+                        (application as KinderBrowserApplication).updateDnsProvider(provider)
+                        geckoRuntimeReady = true
+                        updateStatusBar()
+                        Toast.makeText(this@MainActivity, R.string.toast_dns_updated, Toast.LENGTH_SHORT).show()
+                        val activeTab = tabs.firstOrNull { it.id == activeTabId }
+                        if (activeTab != null && !activeTab.isHome) {
+                            sessions[activeTabId]?.reload()
+                        }
+                    } catch (_: Exception) {
+                        updateStatusBar()
+                        Toast.makeText(this@MainActivity, R.string.toast_dns_unavailable, Toast.LENGTH_LONG).show()
                     }
-                } catch (_: Exception) {
-                    updateStatusBar()
-                    Toast.makeText(this, R.string.toast_dns_unavailable, Toast.LENGTH_LONG).show()
                 }
             }
-            .setNegativeButton(android.R.string.cancel, null)
-            .show()
+            row.addView(TextView(this).apply {
+                text = label
+                setTextColor(Color.parseColor(darkPalette.textPrimary))
+                textSize = 14f
+                setTypeface(typeface, if (selected) Typeface.BOLD else Typeface.NORMAL)
+                layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+            })
+            if (selected) {
+                row.addView(TextView(this).apply {
+                    text = "✓"
+                    setTextColor(Color.parseColor(darkPalette.accent))
+                    textSize = 16f
+                    setTypeface(typeface, Typeface.BOLD)
+                })
+            }
+            container.addView(row)
+        }
+
+        container.addView(TextView(this).apply {
+            text = getString(android.R.string.cancel)
+            gravity = Gravity.CENTER
+            setTextColor(Color.parseColor(darkPalette.textSecondary))
+            textSize = 14f
+            setPadding(dp(12), dp(10), dp(12), dp(4))
+            setOnClickListener { dialog.dismiss() }
+        })
+
+        dialog.setContentView(container)
+        dialog.window?.setLayout(dialogWidthPx(), ViewGroup.LayoutParams.WRAP_CONTENT)
+        dialog.show()
     }
 
     private fun navigateToInput(rawInput: String) {
@@ -1273,7 +1355,10 @@ class MainActivity : AppCompatActivity() {
         container.addView(closeBtn)
 
         dialog.setContentView(container)
-        dialog.window?.setLayout(dialogWidthPx(), ViewGroup.LayoutParams.WRAP_CONTENT)
+        dialog.window?.setLayout(
+            dialogWidthPx(),
+            ViewGroup.LayoutParams.WRAP_CONTENT
+        )
         dialog.show()
     }
 
@@ -1307,47 +1392,177 @@ class MainActivity : AppCompatActivity() {
             ContentBlocking.CookieBehavior.ACCEPT_FIRST_PARTY,
             ContentBlocking.CookieBehavior.ACCEPT_NONE
         )
-        val names = options.map { cookieBehaviorDisplayName(it) }.toTypedArray()
-        var selectedIdx = options.indexOf(getCookieBehavior()).coerceAtLeast(0)
+        val current = getCookieBehavior()
+        val dialog = Dialog(this)
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
+        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
 
-        AlertDialog.Builder(this)
-            .setTitle(R.string.cookies_title)
-            .setSingleChoiceItems(names, selectedIdx) { _, which -> selectedIdx = which }
-            .setPositiveButton(R.string.btn_apply) { _, _ ->
-                val chosen = options[selectedIdx]
-                prefs.edit().putInt("cookie_behavior", chosen).apply()
-                (application as KinderBrowserApplication).updateCookieBehavior(chosen)
-                Toast.makeText(this, R.string.toast_cookies_updated, Toast.LENGTH_SHORT).show()
+        val container = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = roundedBg(darkPalette.toolbarBg, 22, "#26324B", 1)
+            setPadding(dp(18), dp(18), dp(18), dp(14))
+        }
+
+        container.addView(TextView(this).apply {
+            text = getString(R.string.cookies_title)
+            setTextColor(Color.parseColor(darkPalette.textPrimary))
+            textSize = 18f
+            setTypeface(typeface, Typeface.BOLD)
+            setPadding(dp(4), 0, dp(4), dp(12))
+        })
+
+        options.forEach { behavior ->
+            val selected = behavior == current
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                background = roundedBg(
+                    darkPalette.cardBg,
+                    14,
+                    if (selected) darkPalette.accent else "#243047",
+                    if (selected) 2 else 1
+                )
+                setPadding(dp(14), dp(12), dp(14), dp(12))
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+                ).apply { bottomMargin = dp(8) }
+                setOnClickListener {
+                    dialog.dismiss()
+                    prefs.edit().putInt("cookie_behavior", behavior).apply()
+                    (application as KinderBrowserApplication).updateCookieBehavior(behavior)
+                    Toast.makeText(this@MainActivity, R.string.toast_cookies_updated, Toast.LENGTH_SHORT).show()
+                }
             }
-            .setNeutralButton(R.string.cookies_clear) { _, _ ->
+            row.addView(TextView(this).apply {
+                text = cookieBehaviorDisplayName(behavior)
+                setTextColor(Color.parseColor(darkPalette.textPrimary))
+                textSize = 14f
+                setTypeface(typeface, if (selected) Typeface.BOLD else Typeface.NORMAL)
+                layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+            })
+            if (selected) {
+                row.addView(TextView(this).apply {
+                    text = "✓"
+                    setTextColor(Color.parseColor(darkPalette.accent))
+                    textSize = 16f
+                    setTypeface(typeface, Typeface.BOLD)
+                })
+            }
+            container.addView(row)
+        }
+
+        val clearBtn = TextView(this).apply {
+            text = getString(R.string.cookies_clear)
+            setTextColor(Color.parseColor("#F87171"))
+            textSize = 14f
+            setTypeface(typeface, Typeface.BOLD)
+            gravity = Gravity.CENTER
+            background = roundedBg("#2B1B24", 14, "#4C1D2B", 1)
+            setPadding(dp(14), dp(11), dp(14), dp(11))
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            ).apply { topMargin = dp(4) }
+            setOnClickListener {
+                dialog.dismiss()
                 (application as KinderBrowserApplication).clearCookiesAndCache()
-                Toast.makeText(this, R.string.toast_cookies_cleared, Toast.LENGTH_SHORT).show()
+                Toast.makeText(this@MainActivity, R.string.toast_cookies_cleared, Toast.LENGTH_SHORT).show()
             }
-            .setNegativeButton(android.R.string.cancel, null)
-            .show()
+        }
+        container.addView(clearBtn)
+
+        container.addView(TextView(this).apply {
+            text = getString(android.R.string.cancel)
+            gravity = Gravity.CENTER
+            setTextColor(Color.parseColor(darkPalette.textSecondary))
+            textSize = 14f
+            setPadding(dp(12), dp(10), dp(12), dp(4))
+            setOnClickListener { dialog.dismiss() }
+        })
+
+        dialog.setContentView(container)
+        dialog.window?.setLayout(dialogWidthPx(), ViewGroup.LayoutParams.WRAP_CONTENT)
+        dialog.show()
     }
 
     private fun showSearchEngineDialog() {
         val engines = SearchEngine.entries
-        val names = engines.map { searchEngineDisplayName(it) }.toTypedArray()
-        var selectedIdx = engines.indexOf(getSearchEngine()).coerceAtLeast(0)
+        val current = getSearchEngine()
+        val dialog = Dialog(this)
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
+        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
 
-        AlertDialog.Builder(this)
-            .setTitle(R.string.search_engine_title)
-            .setSingleChoiceItems(names, selectedIdx) { _, which ->
-                selectedIdx = which
-            }
-            .setPositiveButton(R.string.btn_save) { _, _ ->
-                val selected = engines[selectedIdx]
-                prefs.edit().putString("search_engine", selected.name).apply()
-                val tab = tabs.firstOrNull { it.id == activeTabId }
-                val session = sessions[activeTabId]
-                if (tab != null && tab.isHome && session != null) {
-                    loadHomeIntoSession(session, tab)
+        val container = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = roundedBg(darkPalette.toolbarBg, 22, "#26324B", 1)
+            setPadding(dp(18), dp(18), dp(18), dp(14))
+        }
+
+        container.addView(TextView(this).apply {
+            text = getString(R.string.search_engine_title)
+            setTextColor(Color.parseColor(darkPalette.textPrimary))
+            textSize = 18f
+            setTypeface(typeface, Typeface.BOLD)
+            setPadding(dp(4), 0, dp(4), dp(12))
+        })
+
+        engines.forEach { engine ->
+            val selected = engine == current
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                background = roundedBg(
+                    darkPalette.cardBg,
+                    14,
+                    if (selected) darkPalette.accent else "#243047",
+                    if (selected) 2 else 1
+                )
+                setPadding(dp(14), dp(12), dp(14), dp(12))
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+                ).apply { bottomMargin = dp(8) }
+                setOnClickListener {
+                    dialog.dismiss()
+                    prefs.edit().putString("search_engine", engine.name).apply()
+                    val tab = tabs.firstOrNull { it.id == activeTabId }
+                    val session = sessions[activeTabId]
+                    if (tab != null && tab.isHome && session != null) {
+                        loadHomeIntoSession(session, tab)
+                    }
                 }
             }
-            .setNegativeButton(android.R.string.cancel, null)
-            .show()
+            row.addView(TextView(this).apply {
+                text = searchEngineDisplayName(engine)
+                setTextColor(Color.parseColor(darkPalette.textPrimary))
+                textSize = 14f
+                setTypeface(typeface, if (selected) Typeface.BOLD else Typeface.NORMAL)
+                layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+            })
+            if (selected) {
+                row.addView(TextView(this).apply {
+                    text = "✓"
+                    setTextColor(Color.parseColor(darkPalette.accent))
+                    textSize = 16f
+                    setTypeface(typeface, Typeface.BOLD)
+                })
+            }
+            container.addView(row)
+        }
+
+        container.addView(TextView(this).apply {
+            text = getString(android.R.string.cancel)
+            gravity = Gravity.CENTER
+            setTextColor(Color.parseColor(darkPalette.textSecondary))
+            textSize = 14f
+            setPadding(dp(12), dp(10), dp(12), dp(4))
+            setOnClickListener { dialog.dismiss() }
+        })
+
+        dialog.setContentView(container)
+        dialog.window?.setLayout(dialogWidthPx(), ViewGroup.LayoutParams.WRAP_CONTENT)
+        dialog.show()
     }
 
     private fun applyThemeToUi(theme: DarkPalette) {
@@ -1368,6 +1583,22 @@ class MainActivity : AppCompatActivity() {
         btnTabs.setColorFilter(Color.parseColor(theme.accent))
     }
 
+    private fun updateLockIcon(url: String, isHome: Boolean) {
+        if (isHome || url.isBlank()) {
+            tvLockIcon.visibility = View.GONE
+        } else if (url.startsWith("https://", ignoreCase = true)) {
+            tvLockIcon.text = "🔒"
+            tvLockIcon.setTextColor(Color.parseColor("#22C55E"))
+            tvLockIcon.visibility = View.VISIBLE
+        } else if (url.startsWith("http://", ignoreCase = true)) {
+            tvLockIcon.text = "⚠️"
+            tvLockIcon.setTextColor(Color.parseColor("#FBBF24"))
+            tvLockIcon.visibility = View.VISIBLE
+        } else {
+            tvLockIcon.visibility = View.GONE
+        }
+    }
+
     private fun updateStatusBar() {
         tvDnsBadge.text = if (geckoRuntimeReady) {
             getString(R.string.dns_status, providerDisplayName(getProvider()))
@@ -1382,6 +1613,7 @@ class MainActivity : AppCompatActivity() {
         tab.title = getString(R.string.home_title)
         tab.currentUrl = ""
         urlInput.setText("")
+        updateLockIcon("", isHome = true)
 
         val theme = darkPalette
         val engine = getSearchEngine()
@@ -1445,7 +1677,7 @@ class MainActivity : AppCompatActivity() {
                   border-top: 8px solid transparent; border-bottom: 8px solid transparent;
                   border-left: 12px solid #FFFFFF;
                 }
-                a.cartoon-games-card { border-color: #38BDF8; background: #131E33; grid-column: 1 / -1; }
+                a.cartoon-games-card { border-color: #38BDF8; background: #131E33; grid-column: span 2; }
                 .cn-icon { display: inline-flex !important; width: auto !important; height: 34px !important; gap: 3px; }
                 .cn-c, .cn-n {
                   display: inline-flex; width: 28px; height: 28px; align-items: center; justify-content: center;
