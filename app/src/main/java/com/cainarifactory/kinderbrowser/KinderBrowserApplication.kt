@@ -44,10 +44,9 @@ class KinderBrowserApplication : Application() {
         geckoRuntime = null
         runtimeProviderId = null
 
-        val settings = GeckoRuntimeSettings.Builder()
-            .setTrustedRecursiveResolverMode(GeckoRuntimeSettings.TRR_MODE_ONLY)
-            .setTrustedRecursiveResolverUri(provider.dohUrl)
-            .build()
+        val settings = GeckoRuntimeSettings.Builder().build()
+        settings.setTrustedRecursiveResolverMode(GeckoRuntimeSettings.TRR_MODE_ONLY)
+        settings.setTrustedRecursiveResolverUri(provider.dohUrl)
         val created = GeckoRuntime.create(applicationContext, settings)
         geckoRuntime = created
         runtimeProviderId = provider.id
