@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Kinder Browser</string>
+
+    <string name="cd_home">Início</string>
+    <string name="cd_tabs">Abas</string>
+    <string name="cd_parental">DNS familiar</string>
+    <string name="cd_forward">Avançar</string>
+    <string name="cd_go">Ir</string>
+    <string name="cd_refresh">Atualizar</string>
+    <string name="cd_back">Voltar</string>
+
+    <string name="url_hint">Endereço do site ou pesquisa</string>
+    <string name="btn_bookmark_add">Adicionar favorito</string>
+    <string name="btn_bookmarks">Favoritos</string>
+    <string name="btn_new_tab">Nova aba</string>
+    <string name="btn_close_tab">Fechar aba</string>
+    <string name="btn_save">Salvar</string>
+    <string name="btn_apply">Aplicar</string>
+    <string name="btn_copy_log">Copiar registro</string>
+    <string name="btn_close_app">Fechar aplicativo</string>
+
+    <string name="search_engine_title">Escolha um buscador</string>
+    <string name="search_engine_button_desc">Buscador: %1$s. Toque para alterar.</string>
+    <string name="engine_google">Google</string>
+    <string name="engine_yandex">Yandex</string>
+    <string name="engine_yandex_short">Y</string>
+    <string name="engine_startpage">Startpage</string>
+    <string name="home_search_hint">O que você gostaria de encontrar?</string>
+    <string name="home_search_button">Pesquisar</string>
+
+    <string name="tabs_dialog_title">Abas: %1$d</string>
+    <string name="blocked_counter_fmt">Bloqueados: %1$d</string>
+    <string name="blocked_title">Página bloqueada</string>
+    <string name="blocked_desc">O domínio %1$s foi bloqueado por %2$s.</string>
+    <string name="error_screen_title">Erro</string>
+
+    <string name="toast_download_blocked">Download de arquivo potencialmente perigoso bloqueado</string>
+    <string name="toast_downloads_restricted">Downloads de arquivos são restritos</string>
+
+    <string name="site_wikipedia">Wikipedia</string>
+    <string name="site_youtube">YouTube</string>
+    <string name="site_cartoon_games">Cartoon Games</string>
+    <string name="site_history">Histórico</string>
+    <string name="home_title">Kinder Browser</string>
+    <string name="home_subtitle">Um navegador seguro para crianças e toda a família</string>
+
+    <string name="bookmarks_dialog_title">Favoritos</string>
+    <string name="btn_clear_bookmarks">Limpar favoritos</string>
+    <string name="toast_bookmark_no_page">Abra uma página antes de adicionar aos favoritos</string>
+    <string name="toast_bookmark_saved">Página salva nos favoritos</string>
+    <string name="toast_bookmarks_cleared">Favoritos limpos</string>
+    <string name="toast_bookmarks_empty">Nenhum favorito ainda</string>
+    <string name="toast_log_copied">Registro copiado</string>
+
+    <string name="dns_yandex_family">Yandex Family DNS</string>
+    <string name="dns_adguard_family">AdGuard Family DNS</string>
+    <string name="dns_opendns_family">OpenDNS FamilyShield</string>
+    <string name="dns_none">Sem proteção DNS (Sistema)</string>
+    <string name="dns_provider_choice">%1$s (Família)</string>
+    <string name="dns_select_title">Escolher DNS familiar</string>
+    <string name="dns_status">🛡️ DNS do navegador — %1$s</string>
+    <string name="dns_status_unavailable">DNS do navegador indisponível</string>
+    <string name="toast_dns_updated">DNS familiar atualizado</string>
+    <string name="toast_dns_unavailable">Não foi possível iniciar o GeckoView ou aplicar o DNS familiar. Verifique a conexão.</string>
+
+    <string name="history_title">Histórico de navegação</string>
+    <string name="history_empty">Seu histórico está vazio</string>
+    <string name="history_clear">Limpar histórico</string>
+    <string name="history_cleared">Histórico limpo</string>
+
+    <string name="settings_cookies">Controle de Cookies</string>
+    <string name="cookies_title">Modo de Cookies</string>
+    <string name="cookies_accept_all">Aceitar todos os Cookies</string>
+    <string name="cookies_isolate">Site atual + isolar (Recomendado)</string>
+    <string name="cookies_first_party">Apenas do site atual</string>
+    <string name="cookies_none">Bloquear todos os Cookies</string>
+    <string name="cookies_clear">Limpar</string>
+    <string name="toast_cookies_updated">Configurações de Cookies atualizadas</string>
+    <string name="toast_cookies_cleared">Cookies e cache limpos</string>
+
+    <string name="settings_game_mode">Modo Jogo (Tela cheia)</string>
+    <string name="settings_game_mode_sub">Ocultar barras ao jogar (Voltar para sair)</string>
+
+    <string name="about_support_title">Sobre / Suporte</string>
+    <string name="about_copyright">© 2026 Cainari Factory (Constantin Istratii).\nTodos os direitos reservados.</string>
+    <string name="about_support_message">Kinder Browser é um navegador familiar baseado no Mozilla GeckoView (Firefox). O DNS-over-HTTPS familiar escolhido funciona apenas neste navegador: o aplicativo não altera o DNS de Wi‑Fi/dados móveis, não afeta outros apps e não usa VPN. O sistema pode resolver o nome do servidor DoH para iniciar a conexão criptografada; o GeckoView consulta os sites visitados pelo provedor DoH escolhido. O histórico fica salvo localmente.\n\nApoie o desenvolvimento:\nIBAN: MD37VI022520100012543MDL\nBeneficiário: CONSTANTIN ISTRATII\nBanco: BC &quot;VictoriaBank&quot; S.A.\nSWIFT: VICBMD2X</string>
+    <string name="about_license">Licença e Direitos (All Rights Reserved)</string>
+    <string name="about_privacy">Política de Privacidade</string>
+    <string name="about_report_bug">Relatar um erro</string>
+    <string name="about_star_github">GitHub / Dar estrela</string>
+    <string name="about_link_unavailable">Não foi possível abrir o link</string>
+    <string name="cd_settings">Configurações</string>
+    <string name="settings_title">Configurações</string>
+    <string name="settings_bookmarks_count">Salvos: %1$d</string>
+    <string name="settings_search_engine">Buscador</string>
+    <string name="settings_history_sub">Ver sites visitados</string>
+    <string name="tabs_count_fmt">Abas: %1$d</string>
+</resources>
