@@ -6,7 +6,9 @@ adb logcat -c
 adb shell am start -W -n com.cainarifactory.kinderbrowser/.MainActivity
 sleep 2
 
-if adb shell monkey -p com.cainarifactory.kinderbrowser --throttle 100 --pct-syskeys 0 --pct-appswitch 0 --pct-nav 10 --pct-touch 65 --pct-motion 25 -v 500 2>&1 | tee monkey-test.log; then
+# Keep the 500-event stress scenario reproducible across CI runs.
+monkey_seed=1797208729686
+if adb shell monkey -p com.cainarifactory.kinderbrowser -s "$monkey_seed" --throttle 100 --pct-syskeys 0 --pct-appswitch 0 --pct-nav 10 --pct-touch 65 --pct-motion 25 -v 500 2>&1 | tee monkey-test.log; then
   monkey_status=0
 else
   monkey_status=$?
