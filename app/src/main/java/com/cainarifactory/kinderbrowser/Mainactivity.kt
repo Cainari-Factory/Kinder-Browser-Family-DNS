@@ -1152,23 +1152,104 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun showAboutDialog() {
-        AlertDialog.Builder(this)
-            .setTitle(R.string.about_support_title)
-            .setMessage(R.string.about_support_message)
-            .setPositiveButton(R.string.about_report_bug) { _, _ ->
-                openExternalLink("https://github.com/Cainari-Factory/Kinder-Browser-Family-DNS/issues/new")
+        val dialog = Dialog(this)
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
+        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+
+        val container = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = roundedBg(darkPalette.toolbarBg, 22, "#26324B", 1)
+            setPadding(dp(18), dp(18), dp(18), dp(14))
+        }
+
+        val titleView = TextView(this).apply {
+            text = getString(R.string.about_support_title)
+            setTextColor(Color.parseColor(darkPalette.textPrimary))
+            textSize = 18f
+            setTypeface(typeface, Typeface.BOLD)
+        }
+        container.addView(titleView)
+
+        val copyrightView = TextView(this).apply {
+            text = getString(R.string.about_copyright)
+            setTextColor(Color.parseColor(darkPalette.accent))
+            textSize = 13f
+            setTypeface(typeface, Typeface.BOLD)
+            setPadding(0, dp(6), 0, dp(10))
+        }
+        container.addView(copyrightView)
+
+        val scroll = ScrollView(this)
+        val bodyView = TextView(this).apply {
+            text = getString(R.string.about_support_message)
+            setTextColor(Color.parseColor(darkPalette.textSecondary))
+            textSize = 13f
+            setLineSpacing(dp(2).toFloat(), 1.0f)
+        }
+        scroll.addView(bodyView)
+        container.addView(scroll, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            dp(220)
+        ))
+
+        fun addActionButton(label: String, textColorHex: String = darkPalette.textPrimary, onClick: () -> Unit) {
+            val btn = TextView(this).apply {
+                text = label
+                setTextColor(Color.parseColor(textColorHex))
+                textSize = 14f
+                setTypeface(typeface, Typeface.BOLD)
+                gravity = Gravity.CENTER
+                background = roundedBg(darkPalette.cardBg, 14, "#26324B", 1)
+                setPadding(dp(14), dp(11), dp(14), dp(11))
+                setOnClickListener {
+                    dialog.dismiss()
+                    onClick()
+                }
             }
-            .setNeutralButton(R.string.about_star_github) { _, _ ->
-                openExternalLink("https://github.com/Cainari-Factory/Kinder-Browser-Family-DNS")
+            val lp = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            ).apply {
+                topMargin = dp(8)
             }
-            .setNegativeButton(android.R.string.cancel, null)
-            .show()
+            container.addView(btn, lp)
+        }
+
+        addActionButton(getString(R.string.about_license), darkPalette.accent) {
+            openExternalLink("https://github.com/Cainari-Factory/Kinder-Browser-Family-DNS/blob/main/LICENSE")
+        }
+        addActionButton(getString(R.string.about_privacy)) {
+            openExternalLink("https://github.com/Cainari-Factory/Kinder-Browser-Family-DNS/blob/main/PRIVACY_POLICY.md")
+        }
+        addActionButton(getString(R.string.about_star_github)) {
+            openExternalLink("https://github.com/Cainari-Factory/Kinder-Browser-Family-DNS")
+        }
+        addActionButton(getString(R.string.about_report_bug)) {
+            openExternalLink("https://github.com/Cainari-Factory/Kinder-Browser-Family-DNS/issues/new")
+        }
+
+        val closeBtn = TextView(this).apply {
+            text = getString(android.R.string.cancel)
+            setTextColor(Color.parseColor(darkPalette.textSecondary))
+            textSize = 14f
+            gravity = Gravity.CENTER
+            setPadding(dp(12), dp(12), dp(12), dp(4))
+            setOnClickListener { dialog.dismiss() }
+        }
+        container.addView(closeBtn)
+
+        dialog.setContentView(container)
+        dialog.window?.setLayout(
+            (resources.displayMetrics.widthPixels * 0.92).toInt(),
+            ViewGroup.LayoutParams.WRAP_CONTENT
+        )
+        dialog.show()
     }
 
     private fun openExternalLink(url: String) {
-        val activeSession = sessions[activeTabId]
-        if (activeSession != null) {
-            activeSession.loadUri(url)
+        val session = sessions[activeTabId]
+        if (session != null) {
+            session.loadUri(FamilyDnsFilter.enforceSafeSearch(url))
         } else {
             Toast.makeText(this, R.string.about_link_unavailable, Toast.LENGTH_SHORT).show()
         }
