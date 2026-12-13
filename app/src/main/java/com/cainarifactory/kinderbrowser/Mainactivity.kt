@@ -29,14 +29,17 @@ import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import org.json.JSONArray
 import org.json.JSONObject
 import org.mozilla.geckoview.AllowOrDeny
+import org.mozilla.geckoview.ContentBlocking
 import org.mozilla.geckoview.GeckoResult
 import org.mozilla.geckoview.GeckoSession
+import org.mozilla.geckoview.GeckoSessionSettings
 import org.mozilla.geckoview.GeckoView
 import java.text.DateFormat
 import java.util.Date
@@ -117,6 +120,8 @@ class MainActivity : AppCompatActivity() {
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 
+    private fun dialogWidthPx(): Int = minOf((resources.displayMetrics.widthPixels * 0.92).toInt(), dp(520))
+
     private fun roundedBg(fillHex: String, radiusDp: Int, strokeHex: String? = null, strokeDp: Int = 1): GradientDrawable {
         return GradientDrawable().apply {
             setColor(Color.parseColor(fillHex))
@@ -149,7 +154,19 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         applyDeviceLocale()
         super.onCreate(savedInstanceState)
+        WindowCompat.setDecorFitsSystemWindows(window, false)
         setContentView(R.layout.activity_main)
+
+        val rootLayout = findViewById<View>(R.id.rootLayout)
+        ViewCompat.setOnApplyWindowInsetsListener(rootLayout) { v, insets ->
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+            if (isFullScreen) {
+                v.setPadding(0, 0, 0, 0)
+            } else {
+                v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+            }
+            insets
+        }
 
         topBar = findViewById(R.id.topBar)
         statusBar = findViewById(R.id.statusBar)
@@ -207,6 +224,7 @@ class MainActivity : AppCompatActivity() {
         } else {
             insetsController.show(WindowInsetsCompat.Type.systemBars())
         }
+        ViewCompat.requestApplyInsets(findViewById(R.id.rootLayout))
     }
 
     private fun createTabSession(tab: BrowserTab): GeckoSession {
@@ -220,7 +238,11 @@ class MainActivity : AppCompatActivity() {
             throw IllegalStateException("Could not initialize the browser engine")
         }
 
-        val session = GeckoSession()
+        val sessionSettings = GeckoSessionSettings.Builder()
+            .suspendMediaWhenInactive(true)
+            .useTrackingProtection(true)
+            .build()
+        val session = GeckoSession(sessionSettings)
         session.open(runtime)
         session.navigationDelegate = object : GeckoSession.NavigationDelegate {
             override fun onCanGoBack(session: GeckoSession, canGoBack: Boolean) {
@@ -400,7 +422,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         val grid = GridLayout(this).apply {
-            columnCount = 2
+            columnCount = if (resources.configuration.screenWidthDp >= 600) 3 else 2
             layoutParams = ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT
@@ -735,6 +757,18 @@ class MainActivity : AppCompatActivity() {
         ) { showHistoryDialog() }
 
         addSettingRow(
+            "🍪",
+            getString(R.string.settings_cookies),
+            cookieBehaviorDisplayName(getCookieBehavior())
+        ) { showCookiesDialog() }
+
+        addSettingRow(
+            "🎮",
+            getString(R.string.settings_game_mode),
+            getString(R.string.settings_game_mode_sub)
+        ) { setFullScreenMode(!isFullScreen) }
+
+        addSettingRow(
             "ℹ️",
             getString(R.string.about_support_title),
             "Kinder Browser v1.2"
@@ -752,7 +786,7 @@ class MainActivity : AppCompatActivity() {
         container.addView(closeBtn)
 
         dialog.setContentView(container)
-        dialog.window?.setLayout((resources.displayMetrics.widthPixels * 0.92).toInt(), ViewGroup.LayoutParams.WRAP_CONTENT)
+        dialog.window?.setLayout(dialogWidthPx(), ViewGroup.LayoutParams.WRAP_CONTENT)
         dialog.show()
     }
 
@@ -963,7 +997,7 @@ class MainActivity : AppCompatActivity() {
         container.addView(actions)
 
         dialog.setContentView(container)
-        dialog.window?.setLayout((resources.displayMetrics.widthPixels * 0.92).toInt(), ViewGroup.LayoutParams.WRAP_CONTENT)
+        dialog.window?.setLayout(dialogWidthPx(), ViewGroup.LayoutParams.WRAP_CONTENT)
         dialog.show()
     }
 
@@ -1147,7 +1181,7 @@ class MainActivity : AppCompatActivity() {
         container.addView(scroll)
 
         dialog.setContentView(container)
-        dialog.window?.setLayout((resources.displayMetrics.widthPixels * 0.92).toInt(), ViewGroup.LayoutParams.WRAP_CONTENT)
+        dialog.window?.setLayout(dialogWidthPx(), ViewGroup.LayoutParams.WRAP_CONTENT)
         dialog.show()
     }
 
@@ -1239,10 +1273,7 @@ class MainActivity : AppCompatActivity() {
         container.addView(closeBtn)
 
         dialog.setContentView(container)
-        dialog.window?.setLayout(
-            (resources.displayMetrics.widthPixels * 0.92).toInt(),
-            ViewGroup.LayoutParams.WRAP_CONTENT
-        )
+        dialog.window?.setLayout(dialogWidthPx(), ViewGroup.LayoutParams.WRAP_CONTENT)
         dialog.show()
     }
 
@@ -1253,6 +1284,47 @@ class MainActivity : AppCompatActivity() {
         } else {
             Toast.makeText(this, R.string.about_link_unavailable, Toast.LENGTH_SHORT).show()
         }
+    }
+
+    private fun getCookieBehavior(): Int {
+        return prefs.getInt(
+            "cookie_behavior",
+            ContentBlocking.CookieBehavior.ACCEPT_FIRST_PARTY_AND_ISOLATE_OTHERS
+        )
+    }
+
+    private fun cookieBehaviorDisplayName(behavior: Int): String = when (behavior) {
+        ContentBlocking.CookieBehavior.ACCEPT_ALL -> getString(R.string.cookies_accept_all)
+        ContentBlocking.CookieBehavior.ACCEPT_FIRST_PARTY -> getString(R.string.cookies_first_party)
+        ContentBlocking.CookieBehavior.ACCEPT_NONE -> getString(R.string.cookies_none)
+        else -> getString(R.string.cookies_isolate)
+    }
+
+    private fun showCookiesDialog() {
+        val options = listOf(
+            ContentBlocking.CookieBehavior.ACCEPT_FIRST_PARTY_AND_ISOLATE_OTHERS,
+            ContentBlocking.CookieBehavior.ACCEPT_ALL,
+            ContentBlocking.CookieBehavior.ACCEPT_FIRST_PARTY,
+            ContentBlocking.CookieBehavior.ACCEPT_NONE
+        )
+        val names = options.map { cookieBehaviorDisplayName(it) }.toTypedArray()
+        var selectedIdx = options.indexOf(getCookieBehavior()).coerceAtLeast(0)
+
+        AlertDialog.Builder(this)
+            .setTitle(R.string.cookies_title)
+            .setSingleChoiceItems(names, selectedIdx) { _, which -> selectedIdx = which }
+            .setPositiveButton(R.string.btn_apply) { _, _ ->
+                val chosen = options[selectedIdx]
+                prefs.edit().putInt("cookie_behavior", chosen).apply()
+                (application as KinderBrowserApplication).updateCookieBehavior(chosen)
+                Toast.makeText(this, R.string.toast_cookies_updated, Toast.LENGTH_SHORT).show()
+            }
+            .setNeutralButton(R.string.cookies_clear) { _, _ ->
+                (application as KinderBrowserApplication).clearCookiesAndCache()
+                Toast.makeText(this, R.string.toast_cookies_cleared, Toast.LENGTH_SHORT).show()
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
     }
 
     private fun showSearchEngineDialog() {
@@ -1318,7 +1390,6 @@ class MainActivity : AppCompatActivity() {
         val wikipediaLabel = getString(R.string.site_wikipedia)
         val youtubeLabel = getString(R.string.site_youtube)
         val cartoonGamesLabel = getString(R.string.site_cartoon_games)
-        val historyLabel = getString(R.string.site_history)
         val searchHint = getString(R.string.home_search_hint)
         val searchButtonLabel = getString(R.string.home_search_button)
 
@@ -1336,7 +1407,7 @@ class MainActivity : AppCompatActivity() {
                   background: radial-gradient(circle at top, #172038 0%, ${theme.pageBg} 72%);
                   color: ${theme.textPrimary}; text-align: center;
                 }
-                main { width: 100%; max-width: 440px; }
+                main { width: 100%; max-width: 600px; }
                 h1 { font-size: 24px; margin: 0 0 8px; font-weight: 800; letter-spacing: -0.3px; }
                 p { font-size: 14px; color: ${theme.textSecondary}; margin: 0 0 22px; }
                 form { display: flex; gap: 8px; width: 100%; margin: 0 auto 22px; }
@@ -1351,7 +1422,7 @@ class MainActivity : AppCompatActivity() {
                   background: ${theme.accent}; color: #0B0F19; font-size: 14px; font-weight: 700;
                 }
                 .grid {
-                  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+                  display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
                   gap: 12px; width: 100%; margin: 0 auto;
                 }
                 a.card {
@@ -1374,7 +1445,7 @@ class MainActivity : AppCompatActivity() {
                   border-top: 8px solid transparent; border-bottom: 8px solid transparent;
                   border-left: 12px solid #FFFFFF;
                 }
-                a.cartoon-games-card { border-color: #38BDF8; background: #131E33; grid-column: span 2; }
+                a.cartoon-games-card { border-color: #38BDF8; background: #131E33; grid-column: 1 / -1; }
                 .cn-icon { display: inline-flex !important; width: auto !important; height: 34px !important; gap: 3px; }
                 .cn-c, .cn-n {
                   display: inline-flex; width: 28px; height: 28px; align-items: center; justify-content: center;
@@ -1382,8 +1453,6 @@ class MainActivity : AppCompatActivity() {
                 }
                 .cn-c { background: #000000; color: #FFFFFF; border: 1.5px solid #FFFFFF; }
                 .cn-n { background: #FFFFFF; color: #000000; border: 1.5px solid #000000; }
-                a.history-card { border-color: #818CF8; background: #171B33; }
-                .emoji-icon { font-size: 28px; }
               </style>
             </head>
             <body>
