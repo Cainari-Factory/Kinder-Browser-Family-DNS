@@ -140,19 +140,14 @@
             android:src="@android:drawable/btn_star_big_off"
             android:tint="#FBBF24" />
 
-        <Button
+        <ImageButton
             android:id="@+id/btnTabs"
             android:layout_width="44dp"
             android:layout_height="match_parent"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/cd_tabs"
-            android:gravity="center"
-            android:minWidth="0dp"
-            android:paddingHorizontal="0dp"
-            android:text="1"
-            android:textColor="#38BDF8"
-            android:textSize="15sp"
-            android:textStyle="bold" />
+            android:src="@drawable/ic_tabs"
+            android:tint="#38BDF8" />
 
         <ImageButton
             android:id="@+id/btnSettings"
