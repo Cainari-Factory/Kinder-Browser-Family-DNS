@@ -1,10 +1,14 @@
 package com.cainarifactory.kinderbrowser
 
 import android.app.Application
+import android.content.Context
 import android.content.Intent
+import android.os.Build
 import android.os.Process
+import org.mozilla.geckoview.ContentBlocking
 import org.mozilla.geckoview.GeckoRuntime
 import org.mozilla.geckoview.GeckoRuntimeSettings
+import org.mozilla.geckoview.StorageController
 import java.io.PrintWriter
 import java.io.StringWriter
 
@@ -35,6 +39,14 @@ class KinderBrowserApplication : Application() {
         }
     }
 
+    private fun getSavedCookieBehavior(): Int {
+        val prefs = getSharedPreferences("kinder_browser_prefs", Context.MODE_PRIVATE)
+        return prefs.getInt(
+            "cookie_behavior",
+            ContentBlocking.CookieBehavior.ACCEPT_FIRST_PARTY_AND_ISOLATE_OTHERS
+        )
+    }
+
     @Synchronized
     fun getOrCreateGeckoRuntime(provider: DnsProvider): GeckoRuntime {
         val existing = geckoRuntime
@@ -44,13 +56,33 @@ class KinderBrowserApplication : Application() {
         geckoRuntime = null
         runtimeProviderId = null
 
-        val settings = GeckoRuntimeSettings.Builder().build()
+        val contentBlocking = ContentBlocking.Settings.Builder()
+            .antiTracking(
+                ContentBlocking.AntiTracking.AD or
+                    ContentBlocking.AntiTracking.ANALYTIC or
+                    ContentBlocking.AntiTracking.SOCIAL or
+                    ContentBlocking.AntiTracking.CRYPTOMINING
+            )
+            .enhancedTrackingProtectionLevel(ContentBlocking.EtpLevel.DEFAULT)
+            .cookieBehavior(getSavedCookieBehavior())
+            .cookiePurging(true)
+            .build()
+
+        val settingsBuilder = GeckoRuntimeSettings.Builder()
+            .contentBlocking(contentBlocking)
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            settingsBuilder.appZygoteProcessEnabled(true)
+        }
+
+        val settings = settingsBuilder.build()
         if (provider == DnsProvider.NONE) {
             settings.setTrustedRecursiveResolverMode(GeckoRuntimeSettings.TRR_MODE_OFF)
         } else {
             settings.setTrustedRecursiveResolverMode(GeckoRuntimeSettings.TRR_MODE_ONLY)
             settings.setTrustedRecursiveResolverUri(provider.dohUrl)
         }
+
         val created = GeckoRuntime.create(applicationContext, settings)
         geckoRuntime = created
         runtimeProviderId = provider.id
@@ -72,5 +104,17 @@ class KinderBrowserApplication : Application() {
             return existing
         }
         return getOrCreateGeckoRuntime(provider)
+    }
+
+    @Synchronized
+    fun updateCookieBehavior(behavior: Int) {
+        geckoRuntime?.settings?.contentBlocking?.setCookieBehavior(behavior)
+    }
+
+    @Synchronized
+    fun clearCookiesAndCache() {
+        geckoRuntime?.storageController?.clearData(
+            StorageController.ClearFlags.COOKIES or StorageController.ClearFlags.ALL_CACHES
+        )
     }
 }
