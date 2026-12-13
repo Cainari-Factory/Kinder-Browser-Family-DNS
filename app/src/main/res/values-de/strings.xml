@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Kinder Browser</string>
+
+    <string name="cd_home">Startseite</string>
+    <string name="cd_tabs">Tabs</string>
+    <string name="cd_parental">Familien-DNS</string>
+    <string name="cd_forward">Vorwärts</string>
+    <string name="cd_go">Los</string>
+    <string name="cd_refresh">Aktualisieren</string>
+    <string name="cd_back">Zurück</string>
+
+    <string name="url_hint">Webadresse oder Suche</string>
+    <string name="btn_bookmark_add">Lesezeichen hinzufügen</string>
+    <string name="btn_bookmarks">Lesezeichen</string>
+    <string name="btn_new_tab">Neuer Tab</string>
+    <string name="btn_close_tab">Tab schließen</string>
+    <string name="btn_save">Speichern</string>
+    <string name="btn_apply">Übernehmen</string>
+    <string name="btn_copy_log">Protokoll kopieren</string>
+    <string name="btn_close_app">App schließen</string>
+
+    <string name="search_engine_title">Suchmaschine wählen</string>
+    <string name="search_engine_button_desc">Suchmaschine: %1$s. Zum Ändern tippen.</string>
+    <string name="engine_google">Google</string>
+    <string name="engine_yandex">Yandex</string>
+    <string name="engine_yandex_short">Y</string>
+    <string name="engine_startpage">Startpage</string>
+    <string name="home_search_hint">Wonach möchtest du suchen?</string>
+    <string name="home_search_button">Suchen</string>
+
+    <string name="tabs_dialog_title">Tabs: %1$d</string>
+    <string name="blocked_counter_fmt">Blockiert: %1$d</string>
+    <string name="blocked_title">Seite blockiert</string>
+    <string name="blocked_desc">Die Domain %1$s wurde von %2$s blockiert.</string>
+    <string name="error_screen_title">Fehler</string>
+
+    <string name="toast_download_blocked">Ein potenziell gefährlicher Download wurde blockiert</string>
+    <string name="toast_downloads_restricted">Dateidownloads sind eingeschränkt</string>
+
+    <string name="site_wikipedia">Wikipedia</string>
+    <string name="site_youtube">YouTube</string>
+    <string name="site_cartoon_games">Cartoon Games</string>
+    <string name="site_history">Verlauf</string>
+    <string name="home_title">Kinder Browser</string>
+    <string name="home_subtitle">Ein sicherer Browser für Kinder und die ganze Familie</string>
+
+    <string name="bookmarks_dialog_title">Lesezeichen</string>
+    <string name="btn_clear_bookmarks">Lesezeichen löschen</string>
+    <string name="toast_bookmark_no_page">Öffne zuerst eine Seite, um ein Lesezeichen zu setzen</string>
+    <string name="toast_bookmark_saved">Seite in Lesezeichen gespeichert</string>
+    <string name="toast_bookmarks_cleared">Lesezeichen gelöscht</string>
+    <string name="toast_bookmarks_empty">Noch keine Lesezeichen</string>
+    <string name="toast_log_copied">Protokoll kopiert</string>
+
+    <string name="dns_yandex_family">Yandex Family DNS</string>
+    <string name="dns_adguard_family">AdGuard Family DNS</string>
+    <string name="dns_opendns_family">OpenDNS FamilyShield</string>
+    <string name="dns_none">Kein DNS-Schutz (System)</string>
+    <string name="dns_provider_choice">%1$s (Familie)</string>
+    <string name="dns_select_title">Familien-DNS wählen</string>
+    <string name="dns_status">🛡️ Browser-DNS — %1$s</string>
+    <string name="dns_status_unavailable">Browser-DNS nicht verfügbar</string>
+    <string name="toast_dns_updated">Familien-DNS aktualisiert</string>
+    <string name="toast_dns_unavailable">GeckoView konnte nicht gestartet oder Familien-DNS nicht angewendet werden. Prüfe die Verbindung.</string>
+
+    <string name="history_title">Browserverlauf</string>
+    <string name="history_empty">Dein Verlauf ist leer</string>
+    <string name="history_clear">Verlauf löschen</string>
+    <string name="history_cleared">Verlauf gelöscht</string>
+
+    <string name="settings_cookies">Cookie-Steuerung</string>
+    <string name="cookies_title">Cookie-Modus</string>
+    <string name="cookies_accept_all">Alle Cookies akzeptieren</string>
+    <string name="cookies_isolate">Aktuelle Seite + isolieren (Empfohlen)</string>
+    <string name="cookies_first_party">Nur Erstanbieter-Cookies</string>
+    <string name="cookies_none">Alle Cookies blockieren</string>
+    <string name="cookies_clear">Löschen</string>
+    <string name="toast_cookies_updated">Cookie-Einstellungen aktualisiert</string>
+    <string name="toast_cookies_cleared">Cookies und Cache gelöscht</string>
+
+    <string name="settings_game_mode">Spielemodus (Vollbild)</string>
+    <string name="settings_game_mode_sub">Leisten beim Spielen ausblenden (Zurück zum Beenden)</string>
+
+    <string name="about_support_title">Über / Support</string>
+    <string name="about_copyright">© 2026 Cainari Factory (Constantin Istratii).\nAlle Rechte vorbehalten.</string>
+    <string name="about_support_message">Kinder Browser ist ein Familienbrowser auf Basis von Mozilla GeckoView (Firefox). Der gewählte Familien-DNS-over-HTTPS gilt nur in diesem Browser: Die App ändert weder WLAN-/Mobilfunk-DNS noch andere Apps und nutzt kein VPN. Das Betriebssystem kann den DoH-Servernamen für den Verbindungsaufbau auflösen; GeckoView sendet Website-Anfragen über den gewählten DoH-Anbieter. Der Verlauf wird lokal gespeichert.\n\nEntwicklung unterstützen:\nIBAN: MD37VI022520100012543MDL\nEmpfänger: CONSTANTIN ISTRATII\nBank: BC &quot;VictoriaBank&quot; S.A.\nSWIFT: VICBMD2X</string>
+    <string name="about_license">Lizenz &amp; Rechte (All Rights Reserved)</string>
+    <string name="about_privacy">Datenschutzerklärung</string>
+    <string name="about_report_bug">Fehler melden</string>
+    <string name="about_star_github">GitHub / Stern geben</string>
+    <string name="about_link_unavailable">Link konnte nicht geöffnet werden</string>
+    <string name="cd_settings">Einstellungen</string>
+    <string name="settings_title">Einstellungen</string>
+    <string name="settings_bookmarks_count">Gespeichert: %1$d</string>
+    <string name="settings_search_engine">Suchmaschine</string>
+    <string name="settings_history_sub">Besuchte Seiten anzeigen</string>
+    <string name="tabs_count_fmt">Tabs: %1$d</string>
+</resources>
