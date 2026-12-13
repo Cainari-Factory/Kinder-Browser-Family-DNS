@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Kinder Browser</string>
+
+    <string name="cd_home">Додому</string>
+    <string name="cd_tabs">Вкладки</string>
+    <string name="cd_parental">Сімейний DNS</string>
+    <string name="cd_forward">Вперед</string>
+    <string name="cd_go">Перейти</string>
+    <string name="cd_refresh">Оновити</string>
+    <string name="cd_back">Назад</string>
+
+    <string name="url_hint">Адреса сайту або пошук</string>
+    <string name="btn_bookmark_add">У закладки</string>
+    <string name="btn_bookmarks">Закладки</string>
+    <string name="btn_new_tab">Нова вкладка</string>
+    <string name="btn_close_tab">Закрити вкладку</string>
+    <string name="btn_save">Зберегти</string>
+    <string name="btn_apply">Застосувати</string>
+    <string name="btn_copy_log">Скопіювати лог</string>
+    <string name="btn_close_app">Закрити додаток</string>
+
+    <string name="search_engine_title">Оберіть пошукову систему</string>
+    <string name="search_engine_button_desc">Пошукова система: %1$s. Натисніть, щоб змінити.</string>
+    <string name="engine_google">Google</string>
+    <string name="engine_yandex">Yandex</string>
+    <string name="engine_yandex_short">Y</string>
+    <string name="engine_startpage">Startpage</string>
+    <string name="home_search_hint">Що ви хочете знайти?</string>
+    <string name="home_search_button">Шукати</string>
+
+    <string name="tabs_dialog_title">Вкладок: %1$d</string>
+    <string name="blocked_counter_fmt">Заблоковано: %1$d</string>
+    <string name="blocked_title">Сторінку заблоковано</string>
+    <string name="blocked_desc">Домен %1$s заблоковано фільтром %2$s.</string>
+    <string name="error_screen_title">Помилка</string>
+
+    <string name="toast_download_blocked">Завантаження небезпечного файлу заблоковано</string>
+    <string name="toast_downloads_restricted">Завантаження файлів обмежено</string>
+
+    <string name="site_wikipedia">Вікіпедія</string>
+    <string name="site_youtube">YouTube</string>
+    <string name="site_cartoon_games">Cartoon Games</string>
+    <string name="site_history">Історія</string>
+    <string name="home_title">Kinder Browser</string>
+    <string name="home_subtitle">Безпечний браузер для дітей та всієї родини</string>
+
+    <string name="bookmarks_dialog_title">Закладки</string>
+    <string name="btn_clear_bookmarks">Очистити закладки</string>
+    <string name="toast_bookmark_no_page">Спочатку відкрийте сторінку, щоб додати її в закладки</string>
+    <string name="toast_bookmark_saved">Сторінку збережено в закладках</string>
+    <string name="toast_bookmarks_cleared">Закладки очищено</string>
+    <string name="toast_bookmarks_empty">Список закладок порожній</string>
+    <string name="toast_log_copied">Лог скопійовано</string>
+
+    <string name="dns_yandex_family">Яндекс.DNS (Сімейний)</string>
+    <string name="dns_adguard_family">AdGuard Family DNS</string>
+    <string name="dns_opendns_family">OpenDNS FamilyShield</string>
+    <string name="dns_none">Без DNS-захисту (Системний)</string>
+    <string name="dns_provider_choice">%1$s (Сімейний)</string>
+    <string name="dns_select_title">Оберіть сімейний DNS</string>
+    <string name="dns_status">🛡️ DNS браузера — %1$s</string>
+    <string name="dns_status_unavailable">DNS браузера недоступний</string>
+    <string name="toast_dns_updated">Сімейний DNS оновлено</string>
+    <string name="toast_dns_unavailable">Не вдалося запустити GeckoView або застосувати сімейний DNS. Перевірте з’єднання та налаштування провайдера.</string>
+
+    <string name="history_title">Історія перегляду</string>
+    <string name="history_empty">Історія поки порожня</string>
+    <string name="history_clear">Очистити історію</string>
+    <string name="history_cleared">Історію очищено</string>
+
+    <string name="settings_cookies">Керування Cookies</string>
+    <string name="cookies_title">Режим Cookies</string>
+    <string name="cookies_accept_all">Дозволяти всі Cookies</string>
+    <string name="cookies_isolate">Сайт + ізоляція (Рекомендовано)</string>
+    <string name="cookies_first_party">Лише поточний сайт</string>
+    <string name="cookies_none">Заборонити всі Cookies</string>
+    <string name="cookies_clear">Очистити</string>
+    <string name="toast_cookies_updated">Налаштування Cookies оновлено</string>
+    <string name="toast_cookies_cleared">Cookies та кеш очищено</string>
+
+    <string name="settings_game_mode">Ігровий режим (повний екран)</string>
+    <string name="settings_game_mode_sub">Приховати панелі під час гри (вихід — Назад)</string>
+
+    <string name="about_support_title">Про додаток / Підтримка</string>
+    <string name="about_copyright">© 2026 Cainari Factory (Constantin Istratii).\nУсі права захищено.</string>
+    <string name="about_support_message">Kinder Browser — сімейний браузер на рушії Mozilla GeckoView (Firefox). Обраний сімейний DNS-over-HTTPS працює всередині цього браузера: додаток не змінює DNS Wi‑Fi/мобільної мережі, не зачіпає інші додатки та не використовує VPN. Ім’я DoH-сервера може розв’язуватися системним DNS для початкового підключення; запити імен відвідуваних сайтів виконує GeckoView через обраного DoH-провайдера. Історія переглядів зберігається локально.\n\nПідтримати розробку:\nIBAN: MD37VI022520100012543MDL\nОтримувач: CONSTANTIN ISTRATII\nБанк: BC &quot;VictoriaBank&quot; S.A.\nSWIFT: VICBMD2X</string>
+    <string name="about_license">Ліцензія та права (All Rights Reserved)</string>
+    <string name="about_privacy">Політика конфіденційності</string>
+    <string name="about_report_bug">Повідомити про помилку</string>
+    <string name="about_star_github">GitHub / поставити зірку</string>
+    <string name="about_link_unavailable">Не вдалося відкрити посилання</string>
+    <string name="cd_settings">Налаштування</string>
+    <string name="settings_title">Налаштування</string>
+    <string name="settings_bookmarks_count">Збережено: %1$d</string>
+    <string name="settings_search_engine">Вибір пошуковика</string>
+    <string name="settings_history_sub">Відкрити відвідані сайти</string>
+    <string name="tabs_count_fmt">Вкладок: %1$d</string>
+</resources>
