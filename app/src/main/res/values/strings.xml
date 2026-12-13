@@ -32,7 +32,7 @@
     <string name="tabs_dialog_title">Вкладок: %1$d</string>
     <string name="blocked_counter_fmt">Заблокировано: %1$d</string>
     <string name="blocked_title">Страница заблокирована</string>
-    <string name="blocked_desc">Домен %1$s заблокирован фильтром \%2$s.</string>
+    <string name="blocked_desc">Домен %1$s заблокирован фильтром %2$s.</string>
     <string name="error_screen_title">Ошибка</string>
 
     <string name="toast_download_blocked">Загрузка опасного файла заблокирована</string>
@@ -68,6 +68,19 @@
     <string name="history_empty">История пока пуста</string>
     <string name="history_clear">Очистить историю</string>
     <string name="history_cleared">История очищена</string>
+
+    <string name="settings_cookies">Управление Cookies</string>
+    <string name="cookies_title">Режим Cookies</string>
+    <string name="cookies_accept_all">Разрешать все Cookies</string>
+    <string name="cookies_isolate">Сайт + изоляция (Рекомендуется)</string>
+    <string name="cookies_first_party">Только текущий сайт</string>
+    <string name="cookies_none">Запретить все Cookies</string>
+    <string name="cookies_clear">Очистить</string>
+    <string name="toast_cookies_updated">Настройки Cookies обновлены</string>
+    <string name="toast_cookies_cleared">Cookies и кэш очищены</string>
+
+    <string name="settings_game_mode">Игровой режим (полный экран)</string>
+    <string name="settings_game_mode_sub">Скрыть панели на время игры (выход — Назад)</string>
 
     <string name="about_support_title">О приложении / Поддержка</string>
     <string name="about_copyright">© 2026 Cainari Factory (Constantin Istratii).\nВсе права защищены.</string>
