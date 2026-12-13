@@ -56,7 +56,7 @@
     <string name="dns_yandex_family">Yandex Family DNS</string>
     <string name="dns_adguard_family">AdGuard Family DNS</string>
     <string name="dns_opendns_family">OpenDNS FamilyShield</string>
-    <string name="dns_none">No DNS protection (System)</string>
+    <string name="dns_none">No DNS protection (System DNS)</string>
     <string name="dns_provider_choice">%1$s (Family)</string>
     <string name="dns_select_title">Choose family DNS</string>
     <string name="dns_status">🛡️ Browser DNS — %1$s</string>
@@ -70,7 +70,10 @@
     <string name="history_cleared">History cleared</string>
 
     <string name="about_support_title">About / Support</string>
-    <string name="about_support_message">Kinder Browser is a family browser built on Mozilla GeckoView (Firefox). The selected Family DNS-over-HTTPS resolver is configured only in this browser; the app does not change Wi-Fi/mobile DNS, affect other apps, or use a VPN. The operating system may resolve the DoH server hostname to bootstrap its encrypted connection; GeckoView sends visited-site hostname lookups through the selected DoH provider. Browsing history is stored locally.\n\nSupport development:\nIBAN: MD37VI022520100012543MDL\nBeneficiary: CONSTANTIN ISTRATII\nBank: BC &quot;VictoriaBank&quot; S.A.\nSWIFT: VICBMD2X\n\nTo report a bug, use the button below. The project’s GitHub page is available from the other button.</string>
+    <string name="about_copyright">© 2026 Cainari Factory (Constantin Istratii).\nAll rights reserved.</string>
+    <string name="about_support_message">Kinder Browser is a family browser built on Mozilla GeckoView (Firefox). The selected Family DNS-over-HTTPS resolver is configured only in this browser; the app does not change Wi-Fi/mobile DNS, affect other apps, or use a VPN. The operating system may resolve the DoH server hostname to bootstrap its encrypted connection; GeckoView sends visited-site hostname lookups through the selected DoH provider. Browsing history is stored locally.\n\nSupport development:\nIBAN: MD37VI022520100012543MDL\nBeneficiary: CONSTANTIN ISTRATII\nBank: BC &quot;VictoriaBank&quot; S.A.\nSWIFT: VICBMD2X</string>
+    <string name="about_license">License &amp; Rights (All Rights Reserved)</string>
+    <string name="about_privacy">Privacy Policy</string>
     <string name="about_report_bug">Report a bug</string>
     <string name="about_star_github">GitHub / Star</string>
     <string name="about_link_unavailable">Could not open the link</string>
