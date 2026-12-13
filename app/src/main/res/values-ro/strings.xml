@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Kinder Browser</string>
+
+    <string name="cd_home">Acasă</string>
+    <string name="cd_tabs">File</string>
+    <string name="cd_parental">DNS familial</string>
+    <string name="cd_forward">Înainte</string>
+    <string name="cd_go">Deschide</string>
+    <string name="cd_refresh">Reîmprospătare</string>
+    <string name="cd_back">Înapoi</string>
+
+    <string name="url_hint">Adresă web sau căutare</string>
+    <string name="btn_bookmark_add">Adaugă la marcaje</string>
+    <string name="btn_bookmarks">Marcaje</string>
+    <string name="btn_new_tab">Filă nouă</string>
+    <string name="btn_close_tab">Închide fila</string>
+    <string name="btn_save">Salvează</string>
+    <string name="btn_apply">Aplică</string>
+    <string name="btn_copy_log">Copiază jurnalul</string>
+    <string name="btn_close_app">Închide aplicația</string>
+
+    <string name="search_engine_title">Alege motorul de căutare</string>
+    <string name="search_engine_button_desc">Motor de căutare: %1$s. Atinge pentru a schimba.</string>
+    <string name="engine_google">Google</string>
+    <string name="engine_yandex">Yandex</string>
+    <string name="engine_yandex_short">Y</string>
+    <string name="engine_startpage">Startpage</string>
+    <string name="home_search_hint">Ce dorești să cauți?</string>
+    <string name="home_search_button">Caută</string>
+
+    <string name="tabs_dialog_title">File: %1$d</string>
+    <string name="blocked_counter_fmt">Blocate: %1$d</string>
+    <string name="blocked_title">Pagină blocată</string>
+    <string name="blocked_desc">Domeniul %1$s a fost blocat de %2$s.</string>
+    <string name="error_screen_title">Eroare</string>
+
+    <string name="toast_download_blocked">Descărcarea unui fișier potențial periculos a fost blocată</string>
+    <string name="toast_downloads_restricted">Descărcările de fișiere sunt restricționate</string>
+
+    <string name="site_wikipedia">Wikipedia</string>
+    <string name="site_youtube">YouTube</string>
+    <string name="site_cartoon_games">Cartoon Games</string>
+    <string name="site_history">Istoric</string>
+    <string name="home_title">Kinder Browser</string>
+    <string name="home_subtitle">Un browser sigur pentru copii și întreaga familie</string>
+
+    <string name="bookmarks_dialog_title">Marcaje</string>
+    <string name="btn_clear_bookmarks">Șterge marcajele</string>
+    <string name="toast_bookmark_no_page">Deschide o pagină înainte de a adăuga un marcaj</string>
+    <string name="toast_bookmark_saved">Pagină salvată la marcaje</string>
+    <string name="toast_bookmarks_cleared">Marcajele au fost șterse</string>
+    <string name="toast_bookmarks_empty">Nu există marcaje</string>
+    <string name="toast_log_copied">Jurnal copiat</string>
+
+    <string name="dns_yandex_family">Yandex Family DNS</string>
+    <string name="dns_adguard_family">AdGuard Family DNS</string>
+    <string name="dns_opendns_family">OpenDNS FamilyShield</string>
+    <string name="dns_none">Fără protecție DNS (Sistem)</string>
+    <string name="dns_provider_choice">%1$s (Familie)</string>
+    <string name="dns_select_title">Alege DNS familial</string>
+    <string name="dns_status">🛡️ DNS browser — %1$s</string>
+    <string name="dns_status_unavailable">DNS browser indisponibil</string>
+    <string name="toast_dns_updated">DNS familial actualizat</string>
+    <string name="toast_dns_unavailable">Nu s-a putut porni GeckoView sau aplica DNS-ul familial. Verifică conexiunea și setările.</string>
+
+    <string name="history_title">Istoric de navigare</string>
+    <string name="history_empty">Istoricul este gol</string>
+    <string name="history_clear">Șterge istoricul</string>
+    <string name="history_cleared">Istoricul a fost șters</string>
+
+    <string name="settings_cookies">Control Cookie-uri</string>
+    <string name="cookies_title">Mod Cookie-uri</string>
+    <string name="cookies_accept_all">Acceptă toate Cookie-urile</string>
+    <string name="cookies_isolate">Site curent + izolare (Recomandat)</string>
+    <string name="cookies_first_party">Doar pentru site-ul curent</string>
+    <string name="cookies_none">Blochează toate Cookie-urile</string>
+    <string name="cookies_clear">Șterge</string>
+    <string name="toast_cookies_updated">Setările Cookie au fost actualizate</string>
+    <string name="toast_cookies_cleared">Cookie-urile și memoria cache au fost șterse</string>
+
+    <string name="settings_game_mode">Mod Joc (Ecran complet)</string>
+    <string name="settings_game_mode_sub">Ascunde barele în timpul jocului (Înapoi pentru ieșire)</string>
+
+    <string name="about_support_title">Despre / Suport</string>
+    <string name="about_copyright">© 2026 Cainari Factory (Constantin Istratii).\nToate drepturile rezervate.</string>
+    <string name="about_support_message">Kinder Browser este un browser familial bazat pe Mozilla GeckoView (Firefox). DNS-over-HTTPS familial selectat funcționează doar în acest browser: aplicația nu modifică DNS-ul Wi‑Fi/mobil, nu afectează alte aplicații și nu folosește VPN. Sistemul de operare poate rezolva numele serverului DoH pentru conexiunea inițială; GeckoView trimite interogările site-urilor vizitate prin furnizorul DoH ales. Istoricul este stocat local.\n\nSusține dezvoltarea:\nIBAN: MD37VI022520100012543MDL\nBeneficiar: CONSTANTIN ISTRATII\nBancă: BC &quot;VictoriaBank&quot; S.A.\nSWIFT: VICBMD2X</string>
+    <string name="about_license">Licență și Drepturi (All Rights Reserved)</string>
+    <string name="about_privacy">Politica de confidențialitate</string>
+    <string name="about_report_bug">Raportează o eroare</string>
+    <string name="about_star_github">GitHub / Oferă o stea</string>
+    <string name="about_link_unavailable">Nu s-a putut deschide linkul</string>
+    <string name="cd_settings">Setări</string>
+    <string name="settings_title">Setări</string>
+    <string name="settings_bookmarks_count">Salvate: %1$d</string>
+    <string name="settings_search_engine">Motor de căutare</string>
+    <string name="settings_history_sub">Vezi site-urile vizitate</string>
+    <string name="tabs_count_fmt">File: %1$d</string>
+</resources>
