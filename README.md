@@ -52,3 +52,6 @@ Browsing history, bookmarks, and site cookies/sessions are stored locally in the
 ## License
 
 Copyright (c) 2026 Constantin Istratii (Cainari Factory). All rights reserved. See [LICENSE](LICENSE) and [NOTICE](NOTICE) for details.
+<img width="1080" height="2340" alt="IMG_0828" src="https://github.com/user-attachments/assets/7412c91d-8ca5-44bb-a9ab-99d6cc6f046f" />
+<img width="1080" height="2340" alt="IMG_0827" src="https://github.com/user-attachments/assets/63fb5c9d-0673-4836-a116-2a9ec8ca6ca5" />
+<img width="1080" height="2340" alt="IMG_0825" src="https://github.com/user-attachments/assets/04c261ce-bdbe-4094-a284-90dca57f013b" />
