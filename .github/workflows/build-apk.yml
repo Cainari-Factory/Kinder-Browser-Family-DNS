@@ -15,6 +15,12 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Unpack Kinder Browser update ZIP
+        run: |
+          if [ -f Kinder-Browser-Family-DNS-modern.zip ]; then
+            unzip -o Kinder-Browser-Family-DNS-modern.zip
+          fi
+
       - name: Set up Java 17
         uses: actions/setup-java@v5
         with:
